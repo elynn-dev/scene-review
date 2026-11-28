@@ -11,13 +11,9 @@ const startFrame = (() => { const f = new URLSearchParams(location.search).get('
 
 // the Figma file's flow starting points (page Hi-fi). "Review saved words", "Review later" and "Use saved words"
 // are one flow here: the galaxy home, where the review panel lives (Use saved words: next to build).
+// Only the review flow is published (the other Figma flows aren't built here yet).
 const FLOWS: { name: string; frame: string; built: boolean; note?: string }[] = [
   { name: 'Review saved words · Review later', frame: 'lockScreen', built: true, note: 'from the lock screen notification' },
-  { name: 'Home (review waiting)', frame: 'review-4', built: true, note: 'drag down or tap the sparkle' },
-  { name: 'Use saved words', frame: 'wordDetail-1', built: false },
-  { name: "Save the word 'provoke'", frame: 'savingWord-1', built: false },
-  { name: 'Onboarding', frame: 'Onboarding-1', built: false },
-  { name: 'Practice Branching dialogue', frame: 'practiceHome', built: false },
 ];
 
 function useStageScale() {
