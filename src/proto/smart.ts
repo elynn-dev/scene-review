@@ -13,7 +13,7 @@ export let stageScale = 1;
 export const setStageScale = (s: number) => { stageScale = s; };
 
 export type FigEl = HTMLElement & { __fig?: { f?: Paint[]; st?: Paint[]; w: number; h: number; text?: boolean; svg?: boolean } };
-type Box = { el: FigEl; x: number; y: number; w: number; h: number; o: number; txt?: string; f?: Paint[]; st?: Paint[] };
+type Box = { el: FigEl; x: number; y: number; w: number; h: number; o: number; txt?: string; f?: Paint[]; st?: Paint[]; copy?: HTMLElement };
 export type Snapshot = Map<string, Box> & { root?: { w: number; h: number; f?: Paint[]; st?: Paint[] } };
 
 function walkLayers(root: HTMLElement, fn: (key: string, el: FigEl) => void) {
@@ -39,7 +39,9 @@ export function snapshot(root: HTMLElement): Snapshot {
     const r = el.getBoundingClientRect();
     const fig = el.__fig;
     map.set(k, { el, x: (r.left - base.left) / s, y: (r.top - base.top) / s, w: r.width / s, h: r.height / s, o: +getComputedStyle(el).opacity,
-      txt: fig?.text ? el.textContent || '' : undefined, f: fig?.f, st: fig?.st });
+      txt: fig?.text ? el.textContent || '' : undefined, f: fig?.f, st: fig?.st,
+      // text as it reads now: if its words change, React rewrites this element before the old words fade out
+      copy: fig?.text ? el.cloneNode(true) as HTMLElement : undefined });
   });
   map.root = { w: base.width / s, h: base.height / s, f: (root as FigEl).__fig?.f, st: (root as FigEl).__fig?.st };
   return map;
@@ -130,7 +132,7 @@ export function prepareSmart(root: HTMLElement, old: Snapshot, opts: { animateRo
   };
   const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
   const fades: [HTMLElement, number, number][] = [];
-  const textGhosts: Box[] = [];
+  const textGhosts: [Box, Box][] = [];
   for (const [k, n] of now) {
     const o = old.get(k), el = n.el;
     if (!o) {
@@ -140,8 +142,9 @@ export function prepareSmart(root: HTMLElement, old: Snapshot, opts: { animateRo
     }
     const a = relOld(k, o), b = relNow(k, n);
     if (o.txt !== undefined && n.txt !== undefined && o.txt !== n.txt) {
-      // text whose words change cross-fades (Figma doesn't stretch text into other words)
-      textGhosts.push(o); fades.push([el, 0, n.o]);
+      // text whose words change cross-fades (Figma doesn't stretch text into other words): the old words
+      // fade out and the new ones fade in, both travelling from the old place to the new one
+      textGhosts.push([o, n]); fades.push([el, 0, n.o]);
       if (Math.abs(a.x - b.x) > .3 || Math.abs(a.y - b.y) > .3) steps.push(q => { el.style.left = lerp(a.x, b.x, q) + 'px'; el.style.top = lerp(a.y, b.y, q) + 'px'; });
       continue;
     }
@@ -168,13 +171,16 @@ export function prepareSmart(root: HTMLElement, old: Snapshot, opts: { animateRo
   const ghosts = document.createElement('div');
   ghosts.className = 'f-ghost';
   ghosts.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;overflow:visible;z-index:0';
-  const addGhost = (o: Box) => {
-    const g = o.el.cloneNode(true) as HTMLElement;
+  const addGhost = (o: Box, to?: Box) => {
+    const g = (o.copy || o.el).cloneNode(true) as HTMLElement;
     Object.assign(g.style, { position: 'absolute', left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', margin: '0', transform: 'none', flex: 'none', opacity: String(o.o) });
     ghosts.append(g);
-    steps.push(q => { g.style.opacity = String(Math.max(0, o.o * (1 - Math.min(1, q)))); });
+    steps.push(q => {
+      g.style.opacity = String(Math.max(0, o.o * (1 - Math.min(1, q))));
+      if (to) { g.style.left = lerp(o.x, to.x, q) + 'px'; g.style.top = lerp(o.y, to.y, q) + 'px'; }
+    });
   };
-  textGhosts.forEach(addGhost);
+  textGhosts.forEach(([o, n]) => addGhost(o, n));
   for (const [k, o] of old) {
     if (now.has(k)) continue;
     const pk = parentKeyOf(k);
