@@ -3,10 +3,57 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Scene React Prototype</title>
+    <title>Scene — Review saved words (interactive prototype) · Elyn</title>
+    <meta
+      name="description"
+      content="Interactive prototype of Scene, a language learning app built around real-life scenes, by product designer Elyn. Saved words reappear as stars in a galaxy; tap one to review it."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Scene — Review saved words (interactive prototype)" />
+    <meta
+      property="og:description"
+      content="Interactive prototype of Scene, a language learning app built around real-life scenes, by product designer Elyn."
+    />
+    <link rel="canonical" href="https://elynn-dev.github.io/scene-review/" />
   </head>
   <body>
-    <div id="root"></div>
+    <!--
+      The prototype is drawn by JavaScript, so tools that read pages without
+      running it (search engines' first pass, link previews, AI assistants such
+      as ChatGPT) would otherwise find nothing here. This description is what
+      they read. It is visually hidden, and the prototype replaces it as soon
+      as it loads.
+    -->
+    <div id="root">
+      <main
+        style="position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0"
+      >
+        <h1>Scene — reviewing saved words</h1>
+        <p>
+          An interactive prototype by Elyn, product designer. Scene is a language learning app built
+          around real-life scenes, for intermediate and advanced learners who know the language but still
+          feel unsure what to say in real conversations.
+        </p>
+        <h2>What this prototype shows</h2>
+        <p>
+          Reviewing words follows the metaphor of a galaxy: a network of connected pieces that grows over
+          time, much like language in our minds. Saved words reappear as flickering stars, and tapping one
+          opens the words ready to review. If you don't want to review one right away, it gently drifts
+          back into the background.
+        </p>
+        <p>
+          Words are saved with the image and context where they were found, so learners remember the
+          moment, not just the word.
+        </p>
+        <p>Flows in this prototype: "Review saved words", starting from the lock screen, and "Review later".</p>
+        <p>Built from the Figma design in React, with Motion for transitions and React Three Fiber for the galaxy.</p>
+        <h2>More</h2>
+        <p>
+          Scene project and case study: <a href="https://elyn.life/scene">elyn.life/scene</a>. Portfolio:
+          <a href="https://elyn.life/">elyn.life</a>.
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

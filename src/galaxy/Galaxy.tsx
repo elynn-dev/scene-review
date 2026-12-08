@@ -15,12 +15,12 @@ const ZOOM_TX = -370 + 130 * ZOOM_K, ZOOM_TY = -457.27 + 68.22 * ZOOM_K;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+export const TEXTURES = () => ['tex-grain.png', 'tex-dome.png', 'tex-dome-fine.png', 'tex-noise.png', 'tex-stars.jpg'].map(f => `${import.meta.env.BASE_URL}tex/${f}`);
+
 export type GalaxyState = { flare: number; today: number };
 
 function Sky({ zoom, state }: { zoom: () => number; state: React.MutableRefObject<GalaxyState> }) {
-  const base = import.meta.env.BASE_URL;
-  const files = ['tex-grain.png', 'tex-dome.png', 'tex-dome-fine.png', 'tex-noise.png', 'tex-stars.jpg'].map(f => `${base}tex/${f}`);
-  const tex = useLoader(THREE.TextureLoader, files);
+  const tex = useLoader(THREE.TextureLoader, TEXTURES());
   useMemo(() => tex.forEach((t, i) => {
     t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true;
     t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;

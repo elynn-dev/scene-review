@@ -32,3 +32,6 @@ img { display: block; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; padding: 10px 16px; border-radius: 12px;
   background: rgba(30,30,32,.95); border: 1px solid rgba(255,255,255,.12); color: #e6e6e6; font: 400 13px/1.4 "Geist", system-ui, sans-serif; max-width: calc(100vw - 32px); }
 :root { color-scheme: dark; }
+
+/* shown by main.tsx until every asset has loaded */
+.boot { position: fixed; inset: 0; display: grid; place-items: center; color: #8a8a8a; font: 13px/1 system-ui, sans-serif; letter-spacing: 0.02em; }
