@@ -71,6 +71,12 @@ export function mixPaint(a: Paint, b: Paint, k: number, w = 1, h = 1): Paint {
     const s = a.s!.map(([col, pos], i) => { const A = rgbaOf(col), B = rgbaOf(b.s![i][0]); return [hexOf(A.map((x, j) => x + (B[j] - x) * k)), pos + (b.s![i][1] - pos) * k] as [string, number]; });
     return { ...a, t: inv(im), s };
   }
+  // the same photo cropped differently (the camera's 1x and 2x): the photo grows and moves evenly from one crop to the other
+  if (a.img && a.img === b.img && a.ct && b.ct) {
+    const axis = (i: 0 | 1) => { const s0 = 1 / a.ct![i][i], s1 = 1 / b.ct![i][i], o0 = a.ct![i][2] * s0, o1 = b.ct![i][2] * s1; const s = s0 + (s1 - s0) * k, o = o0 + (o1 - o0) * k; return [1 / s, o / s]; };
+    const [x, ox] = axis(0), [y, oy] = axis(1);
+    return { ...b, ct: [[x, 0, ox], [0, y, oy]] };
+  }
   return k < 0.5 ? a : b;
 }
 function hexOf(v: number[]) {
@@ -89,8 +95,8 @@ export function bgLayers(paints: Paint[] | undefined, w: number, h: number): BgL
       const crop = p.m === 'CROP' ? p.ct : null;
       out.push({
         image: `url("${u}")`,
-        size: crop ? `${px(w / crop[0][0])} ${px(h / crop[1][1])}` : p.m === 'FIT' ? 'contain' : p.m === 'TILE' ? 'auto' : 'cover',
-        pos: crop ? `${px(-crop[0][2] * w / crop[0][0])} ${px(-crop[1][2] * h / crop[1][1])}` : 'center',
+        size: crop ? `${px(w / crop[0][0])} ${px(h / crop[1][1])}` : p.m === 'FIT' ? 'contain' : p.m === 'TILE' ? (p.ts ? px(p.ts) : 'auto') : 'cover',
+        pos: p.m === 'TILE' ? '0 0' : crop ? `${px(-crop[0][2] * w / crop[0][0])} ${px(-crop[1][2] * h / crop[1][1])}` : 'center',
         repeat: p.m === 'TILE' ? 'repeat' : 'no-repeat', blend: p.b, opacity: p.o, filter: p.fi ? imageFilter(p.fi) : undefined,
       });
     }
@@ -124,5 +130,7 @@ export function effectStyles(n: FNode, isText: boolean): { boxShadow?: string; t
     else if (type === 'B') backdrop = `blur(${px(v[0] / 2)})`;
     else if (type === 'G' && !n.fx.some(x => x[0] === 'B')) backdrop = `blur(${px(v[0] / 2)})`; // glass: its blur
   }
+  // Figma: a background blur only shows through a fill, the layer's own or that of a layer in it
+  if (!isText && !n.f && !n.k?.some(c => c.f && !c.hid)) backdrop = undefined;
   return { [isText ? 'textShadow' : 'boxShadow']: sh.length ? sh.join(', ') : undefined, filter: filt.length ? filt.join(' ') : undefined, backdrop };
 }

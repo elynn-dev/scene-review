@@ -16,7 +16,13 @@ img { display: block; }
 .f-stroke { position: absolute; pointer-events: none; box-sizing: border-box; }
 .f-stroke.f-grad { -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .f-tx { min-width: 0; }
+.f-clip { position: relative; width: 100%; height: 100%; overflow: clip; }
 .f-svg > img { position: absolute; max-width: none; pointer-events: none; }
+/* a frame taller than the phone (Figma: scrolls, with fixed layers above) */
+.f-scroll { position: absolute; inset: 0; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
+.f-scroll::-webkit-scrollbar { display: none; }
+/* a Figma overlay, centred over the frame */
+.flow-pop { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; }
 [data-link] { cursor: pointer; }
 
 /* flow picker (the Figma file's flow starting points) */
@@ -29,9 +35,31 @@ img { display: block; }
 .flows small { display: block; color: #888; font-size: 11px; }
 @media (max-width: 559px) { .flows { left: 8px; top: 8px; opacity: .75; } }
 
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; padding: 10px 16px; border-radius: 12px;
-  background: rgba(30,30,32,.95); border: 1px solid rgba(255,255,255,.12); color: #e6e6e6; font: 400 13px/1.4 "Geist", system-ui, sans-serif; max-width: calc(100vw - 32px); }
 :root { color-scheme: dark; }
 
 /* shown by main.tsx until every asset has loaded */
 .boot { position: fixed; inset: 0; display: grid; place-items: center; color: #8a8a8a; font: 13px/1 system-ui, sans-serif; letter-spacing: 0.02em; }
+
+/* a fade drawn over a list: taps go to the rows under it */
+[data-layer="gradation"]:not([data-link]) { pointer-events: none; }
+
+/* the practice header's 16px back arrow: a finger-sized tap area (nothing drawn) */
+[data-layer="keyboardArrowDown"][data-link]::after { content: ""; position: absolute; inset: -14px; }
+
+/* TODAY's words: plain rows in Figma, with the listItem component's states (surface/hoverLight; surface/action with
+   text/actionOn) */
+[data-layer^="listItem-"][data-link] { isolation: isolate; }
+[data-layer^="listItem-"][data-link]::before { content: ""; position: absolute; inset: 0 -12px; border-radius: 500px; z-index: -1; background: #666667; opacity: 0; transition: opacity .15s ease-out, background-color .15s ease-out; }
+@media (hover: hover) { [data-layer^="listItem-"][data-link]:hover::before { opacity: 1; } }
+[data-layer^="listItem-"][data-picked]::before { background: #cbc8c2 !important; opacity: 1 !important; }
+[data-layer^="listItem-"][data-picked] span { color: #2b2528 !important; }
+[data-layer^="listItem-"][data-picked] img { filter: brightness(.17); }
+[data-layer^="listItem-"][data-picked] > .f-stroke { opacity: 0; }
+@media (hover: hover) { [data-layer^="listItem-"][data-link]:hover > .f-stroke { opacity: 0; } }
+
+/* a scene's context: as tall as its text, comes in with the file's Dissolve (0.3 s, ease out) */
+[data-layer^="sceneContext-"] { height: auto !important; animation: context-in .3s ease-out; }
+@keyframes context-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* the set-up's back and close: finger-sized tap areas (nothing drawn) */
+[data-layer="header"] > :is([data-layer="back"], [data-layer="close"])[data-link]::after { content: ""; position: absolute; inset: -10px; }

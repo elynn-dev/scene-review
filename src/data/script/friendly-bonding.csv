@@ -1,0 +1,365 @@
+id,parent,speaker,move,text,goto,status,notes
+start,,you,,Do you enjoy living here?,,final,Opening line
+a,start,partner,enthusiastic,"Yeah, honestly I really like it here! The food, the people, even the pace… it’s been a great change.",,final,
+a.explore,a,you,explore,That’s great! What part of living here surprised you the most?,,final,
+a.explore.clearAnswer,a.explore,partner,clearAnswer,"Definitely the community vibe. People are so warm, and the food culture is amazing.",,final,
+a.explore.clearAnswer.explore,a.explore.clearAnswer,you,explore,What’s your favorite thing you’ve eaten here so far?,,draft,Level 4 draft
+a.explore.clearAnswer.explore.clearAnswer,a.explore.clearAnswer.explore,partner,clearAnswer,Probably the street food near my place. I go there at least twice a week.,,draft,Level 5 draft
+a.explore.clearAnswer.explore.openUp,a.explore.clearAnswer.explore,partner,openUp,"Honestly, the first home-cooked meal a neighbour shared with me. That one stuck with me.",,draft,Level 5 draft
+a.explore.clearAnswer.explore.uncertainMixed,a.explore.clearAnswer.explore,partner,uncertainMixed,"Hmm, hard to pick. I’m still trying a bit of everything.",,draft,Level 5 draft
+a.explore.clearAnswer.mirror,a.explore.clearAnswer,you,mirror,So it’s really the people and the food that make it feel like home.,,draft,Level 4 draft
+a.explore.clearAnswer.mirror.clearAnswer,a.explore.clearAnswer.mirror,partner,clearAnswer,"Yeah, those two things together make a big difference.",,draft,Level 5 draft
+a.explore.clearAnswer.mirror.openUp,a.explore.clearAnswer.mirror,partner,openUp,It really does. I didn’t think a new place could feel like home this fast.,,draft,Level 5 draft
+a.explore.clearAnswer.mirror.uncertainMixed,a.explore.clearAnswer.mirror,partner,uncertainMixed,"Mostly, yeah. Some days it still feels new though.",,draft,Level 5 draft
+a.explore.clearAnswer.share,a.explore.clearAnswer,you,share,I love that about this city too—there’s always somewhere new to eat.,,draft,Level 4 draft
+a.explore.clearAnswer.share.clearAnswer,a.explore.clearAnswer.share,partner,clearAnswer,Right? I’ve got a list of places I still want to try.,,draft,Level 5 draft
+a.explore.clearAnswer.share.openUp,a.explore.clearAnswer.share,partner,openUp,That makes me happy to hear. It’s nice to share that with someone.,,draft,Level 5 draft
+a.explore.clearAnswer.share.uncertainMixed,a.explore.clearAnswer.share,partner,uncertainMixed,Yeah… though sometimes there’s almost too much to choose from.,,draft,Level 5 draft
+a.explore.openUp,a.explore,partner,openUp,Honestly? I didn’t expect to feel so… welcomed. It made the transition a lot easier than I thought.,,final,
+a.explore.openUp.explore,a.explore.openUp,you,explore,Was there a moment when you first felt really welcomed?,,draft,Level 4 draft
+a.explore.openUp.explore.clearAnswer,a.explore.openUp.explore,partner,clearAnswer,"My first week, a neighbour brought over dinner without me asking.",,draft,Level 5 draft
+a.explore.openUp.explore.openUp,a.explore.openUp.explore,partner,openUp,There was a moment at a café when someone remembered my name. I almost cried.,,draft,Level 5 draft
+a.explore.openUp.explore.uncertainMixed,a.explore.openUp.explore,partner,uncertainMixed,I’m not sure there was one moment. It kind of built up slowly.,,draft,Level 5 draft
+a.explore.openUp.mirror,a.explore.openUp,you,mirror,It sounds like feeling welcomed made a big difference for you.,,draft,Level 4 draft
+a.explore.openUp.mirror.clearAnswer,a.explore.openUp.mirror,partner,clearAnswer,It really did. It took a lot of pressure off.,,draft,Level 5 draft
+a.explore.openUp.mirror.openUp,a.explore.openUp.mirror,partner,openUp,"Yeah… I was so nervous before coming, so it meant a lot.",,draft,Level 5 draft
+a.explore.openUp.mirror.uncertainMixed,a.explore.openUp.mirror,partner,uncertainMixed,"I think so. I’m still figuring out how much, honestly.",,draft,Level 5 draft
+a.explore.openUp.share,a.explore.openUp,you,share,That’s really nice to hear. I remember how much a warm welcome meant to me once.,,draft,Level 4 draft
+a.explore.openUp.share.clearAnswer,a.explore.openUp.share,partner,clearAnswer,"Oh, really? Where was that?",,draft,Level 5 draft
+a.explore.openUp.share.openUp,a.explore.openUp.share,partner,openUp,That’s sweet. I think we both know how much it matters.,,draft,Level 5 draft
+a.explore.openUp.share.uncertainMixed,a.explore.openUp.share,partner,uncertainMixed,Yeah… I guess everyone feels that at some point.,,draft,Level 5 draft
+a.explore.uncertainMixed,a.explore,partner,uncertainMixed,"It’s been good overall, but I’m still trying to figure some parts out.",,final,
+a.explore.uncertainMixed.explore,a.explore.uncertainMixed,you,explore,Which parts are you still figuring out?,,draft,Level 4 draft
+a.explore.uncertainMixed.explore.clearAnswer,a.explore.uncertainMixed.explore,partner,clearAnswer,Mostly the transport and how to get things done at the bank.,,draft,Level 5 draft
+a.explore.uncertainMixed.explore.openUp,a.explore.uncertainMixed.explore,partner,openUp,"Honestly, making real friends. That part feels slower than I hoped.",,draft,Level 5 draft
+a.explore.uncertainMixed.explore.uncertainMixed,a.explore.uncertainMixed.explore,partner,uncertainMixed,A bit of everything. It’s hard to explain.,,draft,Level 5 draft
+a.explore.uncertainMixed.mirror,a.explore.uncertainMixed,you,mirror,"So mostly good, but still some things to get used to.",,draft,Level 4 draft
+a.explore.uncertainMixed.mirror.clearAnswer,a.explore.uncertainMixed.mirror,partner,clearAnswer,"Exactly. Good overall, just some practical stuff left.",,draft,Level 5 draft
+a.explore.uncertainMixed.mirror.openUp,a.explore.uncertainMixed.mirror,partner,openUp,Yeah… and sometimes those small things make me feel a little alone.,,draft,Level 5 draft
+a.explore.uncertainMixed.mirror.uncertainMixed,a.explore.uncertainMixed.mirror,partner,uncertainMixed,I guess so. Some days I’m not sure what I’m still getting used to.,,draft,Level 5 draft
+a.explore.uncertainMixed.redirect,a.explore.uncertainMixed,you,redirect,That makes sense. Have you found a favorite spot yet?,,draft,Level 4 draft
+a.explore.uncertainMixed.redirect.clearAnswer,a.explore.uncertainMixed.redirect,partner,clearAnswer,Yes! There’s a little bakery near the station I love.,,draft,Level 5 draft
+a.explore.uncertainMixed.redirect.openUp,a.explore.uncertainMixed.redirect,partner,openUp,There’s a park I walk through every evening. It calms me down.,,draft,Level 5 draft
+a.explore.uncertainMixed.redirect.uncertainMixed,a.explore.uncertainMixed.redirect,partner,uncertainMixed,Not really yet. Maybe you could show me yours?,,draft,Level 5 draft
+a.mirror,a,you,mirror,It sounds like you’re really enjoying the change—it feels refreshing for you.,,final,
+a.mirror.clearAnswer,a.mirror,partner,clearAnswer,"Yeah, especially the food culture. I didn’t expect it to be this diverse.",,final,
+a.mirror.clearAnswer.explore,a.mirror.clearAnswer,you,explore,What kind of food has surprised you the most?,,draft,Level 4 draft
+a.mirror.clearAnswer.explore.clearAnswer,a.mirror.clearAnswer.explore,partner,clearAnswer,The variety of noodles. I didn’t know there were so many kinds.,,draft,Level 5 draft
+a.mirror.clearAnswer.explore.openUp,a.mirror.clearAnswer.explore,partner,openUp,Finding food that tastes a bit like home. That surprised me the most.,,draft,Level 5 draft
+a.mirror.clearAnswer.explore.uncertainMixed,a.mirror.clearAnswer.explore,partner,uncertainMixed,"Hmm, maybe the spice? I’m still getting used to it.",,draft,Level 5 draft
+a.mirror.clearAnswer.mirror,a.mirror.clearAnswer,you,mirror,So the variety has been a nice surprise.,,draft,Level 4 draft
+a.mirror.clearAnswer.mirror.clearAnswer,a.mirror.clearAnswer.mirror,partner,clearAnswer,Totally. I keep finding new things to try.,,draft,Level 5 draft
+a.mirror.clearAnswer.mirror.openUp,a.mirror.clearAnswer.mirror,partner,openUp,"Yeah, it’s been one of the best parts of moving here.",,draft,Level 5 draft
+a.mirror.clearAnswer.mirror.uncertainMixed,a.mirror.clearAnswer.mirror,partner,uncertainMixed,Mostly. Some things I’m still not sure about.,,draft,Level 5 draft
+a.mirror.clearAnswer.share,a.mirror.clearAnswer,you,share,I feel the same—I could eat somewhere different every day.,,draft,Level 4 draft
+a.mirror.clearAnswer.share.clearAnswer,a.mirror.clearAnswer.share,partner,clearAnswer,Same! We should do a food crawl sometime.,,draft,Level 5 draft
+a.mirror.clearAnswer.share.openUp,a.mirror.clearAnswer.share,partner,openUp,I love that we have that in common.,,draft,Level 5 draft
+a.mirror.clearAnswer.share.uncertainMixed,a.mirror.clearAnswer.share,partner,uncertainMixed,"Ha, maybe. My wallet might not agree.",,draft,Level 5 draft
+a.mirror.openUp,a.mirror,partner,openUp,Yeah… I didn’t realize how much I needed that kind of change until I got here.,,final,
+a.mirror.openUp.explore,a.mirror.openUp,you,explore,What do you think you needed most?,,draft,Level 4 draft
+a.mirror.openUp.explore.clearAnswer,a.mirror.openUp.explore,partner,clearAnswer,Probably a fresh start. Things were getting a bit heavy back home.,,draft,Level 5 draft
+a.mirror.openUp.explore.openUp,a.mirror.openUp.explore,partner,openUp,I think I needed to feel like myself again.,,draft,Level 5 draft
+a.mirror.openUp.explore.uncertainMixed,a.mirror.openUp.explore,partner,uncertainMixed,I’m not totally sure. Maybe just a change of pace.,,draft,Level 5 draft
+a.mirror.openUp.mirror,a.mirror.openUp,you,mirror,It sounds like the move came at the right time for you.,,draft,Level 4 draft
+a.mirror.openUp.mirror.clearAnswer,a.mirror.openUp.mirror,partner,clearAnswer,It really did. The timing worked out.,,draft,Level 5 draft
+a.mirror.openUp.mirror.openUp,a.mirror.openUp.mirror,partner,openUp,Yeah… it’s nice to hear someone say that.,,draft,Level 5 draft
+a.mirror.openUp.mirror.uncertainMixed,a.mirror.openUp.mirror,partner,uncertainMixed,Maybe. Sometimes I still wonder if it was the right call.,,draft,Level 5 draft
+a.mirror.openUp.share,a.mirror.openUp,you,share,I get that. Sometimes a new place helps you see what was missing.,,draft,Level 4 draft
+a.mirror.openUp.share.clearAnswer,a.mirror.openUp.share,partner,clearAnswer,That’s so true. Did that happen to you too?,,draft,Level 5 draft
+a.mirror.openUp.share.openUp,a.mirror.openUp.share,partner,openUp,Thanks for saying that. It makes me feel understood.,,draft,Level 5 draft
+a.mirror.openUp.share.uncertainMixed,a.mirror.openUp.share,partner,uncertainMixed,Yeah… I’m still figuring out what I was missing.,,draft,Level 5 draft
+a.mirror.uncertainMixed,a.mirror,partner,uncertainMixed,"I mean… yeah, mostly. Some parts are still a bit confusing though.",,final,
+a.mirror.uncertainMixed.explore,a.mirror.uncertainMixed,you,explore,What’s been the most confusing part?,,draft,Level 4 draft
+a.mirror.uncertainMixed.explore.clearAnswer,a.mirror.uncertainMixed.explore,partner,clearAnswer,Mostly paperwork and how things work at the city office.,,draft,Level 5 draft
+a.mirror.uncertainMixed.explore.openUp,a.mirror.uncertainMixed.explore,partner,openUp,"Honestly, social stuff. I’m not always sure what’s polite.",,draft,Level 5 draft
+a.mirror.uncertainMixed.explore.uncertainMixed,a.mirror.uncertainMixed.explore,partner,uncertainMixed,Hard to say. It changes from day to day.,,draft,Level 5 draft
+a.mirror.uncertainMixed.mirror,a.mirror.uncertainMixed,you,mirror,"So mostly good, with a few things that still feel unclear.",,draft,Level 4 draft
+a.mirror.uncertainMixed.mirror.clearAnswer,a.mirror.uncertainMixed.mirror,partner,clearAnswer,"Yeah, exactly. Nothing big, just some things to learn.",,draft,Level 5 draft
+a.mirror.uncertainMixed.mirror.openUp,a.mirror.uncertainMixed.mirror,partner,openUp,Yeah… and sometimes that makes me feel a bit out of place.,,draft,Level 5 draft
+a.mirror.uncertainMixed.mirror.uncertainMixed,a.mirror.uncertainMixed.mirror,partner,uncertainMixed,I guess. I’m not always sure what’s unclear until it happens.,,draft,Level 5 draft
+a.mirror.uncertainMixed.redirect,a.mirror.uncertainMixed,you,redirect,That’s normal. What do you usually do on weekends here?,,draft,Level 4 draft
+a.mirror.uncertainMixed.redirect.clearAnswer,a.mirror.uncertainMixed.redirect,partner,clearAnswer,I usually explore a new neighbourhood. It’s my favourite thing.,,draft,Level 5 draft
+a.mirror.uncertainMixed.redirect.openUp,a.mirror.uncertainMixed.redirect,partner,openUp,"Weekends are when I feel most at home here, actually.",,draft,Level 5 draft
+a.mirror.uncertainMixed.redirect.uncertainMixed,a.mirror.uncertainMixed.redirect,partner,uncertainMixed,Not much yet. I’m still looking for my thing.,,draft,Level 5 draft
+a.share,a,you,share,I’ve heard a lot of people say that—the pace here really does feel different in a good way.,,final,
+a.share.clearAnswer,a.share,partner,clearAnswer,"For me, it’s the daily pace—things just move slower, and I don’t feel as rushed all the time.",,final,
+a.share.clearAnswer.explore,a.share.clearAnswer,you,explore,What does a normal day look like for you now?,,draft,Level 4 draft
+a.share.clearAnswer.explore.clearAnswer,a.share.clearAnswer.explore,partner,clearAnswer,"I walk to work, grab coffee, and actually have time for dinner.",,draft,Level 5 draft
+a.share.clearAnswer.explore.openUp,a.share.clearAnswer.explore,partner,openUp,"It’s quieter. I have time to think, which I didn’t before.",,draft,Level 5 draft
+a.share.clearAnswer.explore.uncertainMixed,a.share.clearAnswer.explore,partner,uncertainMixed,"It depends. Some days are calm, some are still a bit chaotic.",,draft,Level 5 draft
+a.share.clearAnswer.mirror,a.share.clearAnswer,you,mirror,So you finally have time to slow down.,,draft,Level 4 draft
+a.share.clearAnswer.mirror.clearAnswer,a.share.clearAnswer.mirror,partner,clearAnswer,Exactly. It’s such a nice change.,,draft,Level 5 draft
+a.share.clearAnswer.mirror.openUp,a.share.clearAnswer.mirror,partner,openUp,Yeah… I didn’t realise how much I needed that.,,draft,Level 5 draft
+a.share.clearAnswer.mirror.uncertainMixed,a.share.clearAnswer.mirror,partner,uncertainMixed,Mostly. Work still gets busy sometimes.,,draft,Level 5 draft
+a.share.clearAnswer.share,a.share.clearAnswer,you,share,I’d love that. My days always feel a bit rushed.,,draft,Level 4 draft
+a.share.clearAnswer.share.clearAnswer,a.share.clearAnswer.share,partner,clearAnswer,You should take a day off and slow down with me sometime.,,draft,Level 5 draft
+a.share.clearAnswer.share.openUp,a.share.clearAnswer.share,partner,openUp,That’s why I’m glad I moved. I hope you find that too.,,draft,Level 5 draft
+a.share.clearAnswer.share.uncertainMixed,a.share.clearAnswer.share,partner,uncertainMixed,"Yeah, I guess I’m lucky in that way.",,draft,Level 5 draft
+a.share.openUp,a.share,partner,openUp,I feel a lot calmer here. It’s like I can finally breathe a bit.,,final,
+a.share.openUp.explore,a.share.openUp,you,explore,Was life back home a lot more stressful?,,draft,Level 4 draft
+a.share.openUp.explore.clearAnswer,a.share.openUp.explore,partner,clearAnswer,"Yeah, everything moved so fast. I never had time to breathe.",,draft,Level 5 draft
+a.share.openUp.explore.openUp,a.share.openUp.explore,partner,openUp,It was. I didn’t realise how stressed I was until I left.,,draft,Level 5 draft
+a.share.openUp.explore.uncertainMixed,a.share.openUp.explore,partner,uncertainMixed,Some parts were. It’s complicated.,,draft,Level 5 draft
+a.share.openUp.mirror,a.share.openUp,you,mirror,It sounds like this place gives you some room to breathe.,,draft,Level 4 draft
+a.share.openUp.mirror.clearAnswer,a.share.openUp.mirror,partner,clearAnswer,It really does. I needed that space.,,draft,Level 5 draft
+a.share.openUp.mirror.openUp,a.share.openUp.mirror,partner,openUp,Yeah… it feels good to say that out loud.,,draft,Level 5 draft
+a.share.openUp.mirror.uncertainMixed,a.share.openUp.mirror,partner,uncertainMixed,I think so. Though I still have off days.,,draft,Level 5 draft
+a.share.openUp.share,a.share.openUp,you,share,I’m really glad. Feeling calm somewhere new isn’t easy.,,draft,Level 4 draft
+a.share.openUp.share.clearAnswer,a.share.openUp.share,partner,clearAnswer,Thanks. It took me a while to get here.,,draft,Level 5 draft
+a.share.openUp.share.openUp,a.share.openUp.share,partner,openUp,That means a lot. Not many people get it.,,draft,Level 5 draft
+a.share.openUp.share.uncertainMixed,a.share.openUp.share,partner,uncertainMixed,"Yeah… it’s not always easy, but it’s getting better.",,draft,Level 5 draft
+a.share.uncertainMixed,a.share,partner,uncertainMixed,"I like it, but I still get moments where everything feels a bit unfamiliar.",,final,
+a.share.uncertainMixed.explore,a.share.uncertainMixed,you,explore,When do those moments usually come up?,,draft,Level 4 draft
+a.share.uncertainMixed.explore.clearAnswer,a.share.uncertainMixed.explore,partner,clearAnswer,Usually when I need to deal with something official.,,draft,Level 5 draft
+a.share.uncertainMixed.explore.openUp,a.share.uncertainMixed.explore,partner,openUp,When I’m alone in the evening. It gets a bit quiet.,,draft,Level 5 draft
+a.share.uncertainMixed.explore.uncertainMixed,a.share.uncertainMixed.explore,partner,uncertainMixed,"Random times, honestly. Hard to predict.",,draft,Level 5 draft
+a.share.uncertainMixed.mirror,a.share.uncertainMixed,you,mirror,"So it’s good, but some days still feel new and strange.",,draft,Level 4 draft
+a.share.uncertainMixed.mirror.clearAnswer,a.share.uncertainMixed.mirror,partner,clearAnswer,"Yeah, that’s exactly it.",,draft,Level 5 draft
+a.share.uncertainMixed.mirror.openUp,a.share.uncertainMixed.mirror,partner,openUp,Yeah… and on those days I miss home a lot.,,draft,Level 5 draft
+a.share.uncertainMixed.mirror.uncertainMixed,a.share.uncertainMixed.mirror,partner,uncertainMixed,I guess. I don’t always notice until it hits me.,,draft,Level 5 draft
+a.share.uncertainMixed.redirect,a.share.uncertainMixed,you,redirect,Is there anything that helps you feel more at home?,,draft,Level 4 draft
+a.share.uncertainMixed.redirect.clearAnswer,a.share.uncertainMixed.redirect,partner,clearAnswer,Cooking food from home helps a lot.,,draft,Level 5 draft
+a.share.uncertainMixed.redirect.openUp,a.share.uncertainMixed.redirect,partner,openUp,"Talking to people like you, honestly.",,draft,Level 5 draft
+a.share.uncertainMixed.redirect.uncertainMixed,a.share.uncertainMixed.redirect,partner,uncertainMixed,Not really yet. I’m still looking.,,draft,Level 5 draft
+b,start,partner,neutral,"Hmm… I’d say I enjoy parts of it. Some days are nice, some days feel a bit overwhelming.",,final,From Figma (branchB)
+b.explore,b,you,explore,"What parts feel nice, and what feels overwhelming?",,final,
+b.explore.clearAnswer,b.explore,partner,clearAnswer,The nice part is the slower pace and friendly people. The overwhelming part is mostly work and dealing with paperwork.,,final,
+b.explore.clearAnswer.explore,b.explore.clearAnswer,you,explore,What kind of paperwork has been the hardest?,,draft,Level 4 draft
+b.explore.clearAnswer.explore.clearAnswer,b.explore.clearAnswer.explore,partner,clearAnswer,Getting my residence card. It took three visits.,,draft,Level 5 draft
+b.explore.clearAnswer.explore.openUp,b.explore.clearAnswer.explore,partner,openUp,"Honestly, all of it. I felt lost every time I went to an office.",,draft,Level 5 draft
+b.explore.clearAnswer.explore.uncertainMixed,b.explore.clearAnswer.explore,partner,uncertainMixed,I don’t even know where to start. There’s a lot.,,draft,Level 5 draft
+b.explore.clearAnswer.mirror,b.explore.clearAnswer,you,mirror,"So the people are great, but the admin side is a lot.",,draft,Level 4 draft
+b.explore.clearAnswer.mirror.clearAnswer,b.explore.clearAnswer.mirror,partner,clearAnswer,"Exactly. People are lovely, the forms are not.",,draft,Level 5 draft
+b.explore.clearAnswer.mirror.openUp,b.explore.clearAnswer.mirror,partner,openUp,Yeah… and sometimes the admin makes me feel like I don’t belong.,,draft,Level 5 draft
+b.explore.clearAnswer.mirror.uncertainMixed,b.explore.clearAnswer.mirror,partner,uncertainMixed,Pretty much. Though it’s getting a little easier.,,draft,Level 5 draft
+b.explore.clearAnswer.share,b.explore.clearAnswer,you,share,"Paperwork stresses me out too, even in my own country.",,draft,Level 4 draft
+b.explore.clearAnswer.share.clearAnswer,b.explore.clearAnswer.share,partner,clearAnswer,"Ha, that’s a relief to hear.",,draft,Level 5 draft
+b.explore.clearAnswer.share.openUp,b.explore.clearAnswer.share,partner,openUp,That actually makes me feel better. It’s not just me.,,draft,Level 5 draft
+b.explore.clearAnswer.share.uncertainMixed,b.explore.clearAnswer.share,partner,uncertainMixed,Maybe it’s just paperwork everywhere then.,,draft,Level 5 draft
+b.explore.openUp,b.explore,partner,openUp,"I feel really good when I’m out exploring or meeting people, but I get stressed when everything starts to feel unfamiliar or hard to manage.",,final,
+b.explore.openUp.explore,b.explore.openUp,you,explore,What helps you when things start to feel like too much?,,draft,Level 4 draft
+b.explore.openUp.explore.clearAnswer,b.explore.openUp.explore,partner,clearAnswer,Going for a walk or calling a friend usually helps.,,draft,Level 5 draft
+b.explore.openUp.explore.openUp,b.explore.openUp.explore,partner,openUp,"Honestly, having someone to talk to. Like this.",,draft,Level 5 draft
+b.explore.openUp.explore.uncertainMixed,b.explore.openUp.explore,partner,uncertainMixed,I don’t really know yet. I’m still figuring it out.,,draft,Level 5 draft
+b.explore.openUp.mirror,b.explore.openUp,you,mirror,It sounds like getting out and meeting people really lifts you up.,,draft,Level 4 draft
+b.explore.openUp.mirror.clearAnswer,b.explore.openUp.mirror,partner,clearAnswer,It really does. That’s when I feel most myself.,,draft,Level 5 draft
+b.explore.openUp.mirror.openUp,b.explore.openUp.mirror,partner,openUp,Yeah… people are kind of what keeps me going here.,,draft,Level 5 draft
+b.explore.openUp.mirror.uncertainMixed,b.explore.openUp.mirror,partner,uncertainMixed,I think so. When I have the energy for it.,,draft,Level 5 draft
+b.explore.openUp.share,b.explore.openUp,you,share,I’m the same—being around people helps me feel more grounded.,,draft,Level 4 draft
+b.explore.openUp.share.clearAnswer,b.explore.openUp.share,partner,clearAnswer,"Oh, nice. We should go out together sometime.",,draft,Level 5 draft
+b.explore.openUp.share.openUp,b.explore.openUp.share,partner,openUp,That’s good to hear. It feels less lonely knowing that.,,draft,Level 5 draft
+b.explore.openUp.share.uncertainMixed,b.explore.openUp.share,partner,uncertainMixed,"Yeah, I guess it helps everyone.",,draft,Level 5 draft
+b.explore.uncertainMixed,b.explore,partner,uncertainMixed,"It kind of changes day to day… sometimes I feel fine, other times it just feels like a lot.",,final,
+b.explore.uncertainMixed.explore,b.explore.uncertainMixed,you,explore,What makes the good days different from the hard ones?,,draft,Level 4 draft
+b.explore.uncertainMixed.explore.clearAnswer,b.explore.uncertainMixed.explore,partner,clearAnswer,"Good days, I’m busy and out. Hard days, I’m stuck inside.",,draft,Level 5 draft
+b.explore.uncertainMixed.explore.openUp,b.explore.uncertainMixed.explore,partner,openUp,"When I feel connected to someone, the day is better.",,draft,Level 5 draft
+b.explore.uncertainMixed.explore.uncertainMixed,b.explore.uncertainMixed.explore,partner,uncertainMixed,I’m not sure. Sometimes there’s no clear reason.,,draft,Level 5 draft
+b.explore.uncertainMixed.mirror,b.explore.uncertainMixed,you,mirror,So it really depends on the day.,,draft,Level 4 draft
+b.explore.uncertainMixed.mirror.clearAnswer,b.explore.uncertainMixed.mirror,partner,clearAnswer,"Yeah, pretty much.",,draft,Level 5 draft
+b.explore.uncertainMixed.mirror.openUp,b.explore.uncertainMixed.mirror,partner,openUp,Yeah… and it’s tiring not knowing which day it’ll be.,,draft,Level 5 draft
+b.explore.uncertainMixed.mirror.uncertainMixed,b.explore.uncertainMixed.mirror,partner,uncertainMixed,I guess so.,,draft,Level 5 draft
+b.explore.uncertainMixed.redirect,b.explore.uncertainMixed,you,redirect,Want to try a place I like? It might be a nice break.,,draft,Level 4 draft
+b.explore.uncertainMixed.redirect.clearAnswer,b.explore.uncertainMixed.redirect,partner,clearAnswer,"Sure, I’d love that! Where is it?",,draft,Level 5 draft
+b.explore.uncertainMixed.redirect.openUp,b.explore.uncertainMixed.redirect,partner,openUp,That sounds really nice. I could use a break.,,draft,Level 5 draft
+b.explore.uncertainMixed.redirect.uncertainMixed,b.explore.uncertainMixed.redirect,partner,uncertainMixed,Maybe… let’s see how I feel.,,draft,Level 5 draft
+b.mirror,b,you,mirror,Sounds like it’s been a mix—some good moments but also a bit overwhelming at times.,,final,
+b.mirror.clearAnswer,b.mirror,partner,clearAnswer,"Yeah, exactly. It’s fun, but things like work and daily life can get tiring.",,final,
+b.mirror.clearAnswer.explore,b.mirror.clearAnswer,you,explore,What does work look like for you here?,,draft,Level 4 draft
+b.mirror.clearAnswer.explore.clearAnswer,b.mirror.clearAnswer.explore,partner,clearAnswer,"I work in an office, mostly long hours.",,draft,Level 5 draft
+b.mirror.clearAnswer.explore.openUp,b.mirror.clearAnswer.explore,partner,openUp,"It’s fine, but I don’t really have friends there yet.",,draft,Level 5 draft
+b.mirror.clearAnswer.explore.uncertainMixed,b.mirror.clearAnswer.explore,partner,uncertainMixed,It’s okay. Some weeks are better than others.,,draft,Level 5 draft
+b.mirror.clearAnswer.mirror,b.mirror.clearAnswer,you,mirror,"So the fun parts are great, but the routine wears you out.",,draft,Level 4 draft
+b.mirror.clearAnswer.mirror.clearAnswer,b.mirror.clearAnswer.mirror,partner,clearAnswer,Exactly. The routine gets heavy.,,draft,Level 5 draft
+b.mirror.clearAnswer.mirror.openUp,b.mirror.clearAnswer.mirror,partner,openUp,Yeah… some evenings I just don’t have anything left.,,draft,Level 5 draft
+b.mirror.clearAnswer.mirror.uncertainMixed,b.mirror.clearAnswer.mirror,partner,uncertainMixed,Kind of. It depends on the week.,,draft,Level 5 draft
+b.mirror.clearAnswer.share,b.mirror.clearAnswer,you,share,Same here—by the end of the week I’m always tired.,,draft,Level 4 draft
+b.mirror.clearAnswer.share.clearAnswer,b.mirror.clearAnswer.share,partner,clearAnswer,"Ha, good to know it’s not just me.",,draft,Level 5 draft
+b.mirror.clearAnswer.share.openUp,b.mirror.clearAnswer.share,partner,openUp,"That makes me feel better, honestly.",,draft,Level 5 draft
+b.mirror.clearAnswer.share.uncertainMixed,b.mirror.clearAnswer.share,partner,uncertainMixed,"Yeah, I guess everyone’s tired.",,draft,Level 5 draft
+b.mirror.openUp,b.mirror,partner,openUp,Yeah… some days I just feel overwhelmed and don’t really know how to deal with it.,,final,
+b.mirror.openUp.explore,b.mirror.openUp,you,explore,What usually happens on those days?,,draft,Level 4 draft
+b.mirror.openUp.explore.clearAnswer,b.mirror.openUp.explore,partner,clearAnswer,I mostly stay home and don’t want to see anyone.,,draft,Level 5 draft
+b.mirror.openUp.explore.openUp,b.mirror.openUp.explore,partner,openUp,I end up feeling homesick and a bit lost.,,draft,Level 5 draft
+b.mirror.openUp.explore.uncertainMixed,b.mirror.openUp.explore,partner,uncertainMixed,It depends. Sometimes I don’t even notice until later.,,draft,Level 5 draft
+b.mirror.openUp.mirror,b.mirror.openUp,you,mirror,"That sounds really hard, not knowing how to deal with it.",,draft,Level 4 draft
+b.mirror.openUp.mirror.clearAnswer,b.mirror.openUp.mirror,partner,clearAnswer,It is. Thanks for understanding.,,draft,Level 5 draft
+b.mirror.openUp.mirror.openUp,b.mirror.openUp.mirror,partner,openUp,Yeah… I don’t usually say this to people.,,draft,Level 5 draft
+b.mirror.openUp.mirror.uncertainMixed,b.mirror.openUp.mirror,partner,uncertainMixed,I guess. I’m trying to work on it.,,draft,Level 5 draft
+b.mirror.openUp.share,b.mirror.openUp,you,share,I’ve had days like that too. You’re not alone in feeling that way.,,draft,Level 4 draft
+b.mirror.openUp.share.clearAnswer,b.mirror.openUp.share,partner,clearAnswer,Really? That helps to hear.,,draft,Level 5 draft
+b.mirror.openUp.share.openUp,b.mirror.openUp.share,partner,openUp,Thank you. I needed to hear that today.,,draft,Level 5 draft
+b.mirror.openUp.share.uncertainMixed,b.mirror.openUp.share,partner,uncertainMixed,Maybe… it’s just hard to believe sometimes.,,draft,Level 5 draft
+b.mirror.uncertainMixed,b.mirror,partner,uncertainMixed,Yeah… it’s just kind of up and down.,,final,
+b.mirror.uncertainMixed.explore,b.mirror.uncertainMixed,you,explore,What’s been up lately?,,draft,Level 4 draft
+b.mirror.uncertainMixed.explore.clearAnswer,b.mirror.uncertainMixed.explore,partner,clearAnswer,I went to a nice concert last weekend.,,draft,Level 5 draft
+b.mirror.uncertainMixed.explore.openUp,b.mirror.uncertainMixed.explore,partner,openUp,"Meeting you, actually. I was looking forward to this.",,draft,Level 5 draft
+b.mirror.uncertainMixed.explore.uncertainMixed,b.mirror.uncertainMixed.explore,partner,uncertainMixed,"Not much, honestly. Just regular stuff.",,draft,Level 5 draft
+b.mirror.uncertainMixed.mirror,b.mirror.uncertainMixed,you,mirror,Up and down—that sounds tiring.,,draft,Level 4 draft
+b.mirror.uncertainMixed.mirror.clearAnswer,b.mirror.uncertainMixed.mirror,partner,clearAnswer,"It is a bit tiring, yeah.",,draft,Level 5 draft
+b.mirror.uncertainMixed.mirror.openUp,b.mirror.uncertainMixed.mirror,partner,openUp,Yeah… it’s nice that you get it.,,draft,Level 5 draft
+b.mirror.uncertainMixed.mirror.uncertainMixed,b.mirror.uncertainMixed.mirror,partner,uncertainMixed,Sometimes. I try not to think about it too much.,,draft,Level 5 draft
+b.mirror.uncertainMixed.redirect,b.mirror.uncertainMixed,you,redirect,Let’s talk about the ups. What was a good moment this week?,,draft,Level 4 draft
+b.mirror.uncertainMixed.redirect.clearAnswer,b.mirror.uncertainMixed.redirect,partner,clearAnswer,"Oh, I found a great little café on Tuesday.",,draft,Level 5 draft
+b.mirror.uncertainMixed.redirect.openUp,b.mirror.uncertainMixed.redirect,partner,openUp,"Honestly, this. Meeting you in person.",,draft,Level 5 draft
+b.mirror.uncertainMixed.redirect.uncertainMixed,b.mirror.uncertainMixed.redirect,partner,uncertainMixed,"Hmm, let me think… I’m not sure there was one.",,draft,Level 5 draft
+b.share,b,you,share,I think I’d feel the same—like enjoying parts of it but also getting overwhelmed sometimes.,,final,
+b.share.clearAnswer,b.share,partner,clearAnswer,"Yeah, exactly. It’s like there are really good moments, but also small things that can get frustrating.",,final,
+b.share.clearAnswer.explore,b.share.clearAnswer,you,explore,What kind of small things?,,draft,Level 4 draft
+b.share.clearAnswer.explore.clearAnswer,b.share.clearAnswer.explore,partner,clearAnswer,Like not knowing where to buy basic things.,,draft,Level 5 draft
+b.share.clearAnswer.explore.openUp,b.share.clearAnswer.explore,partner,openUp,Little moments where I feel like an outsider.,,draft,Level 5 draft
+b.share.clearAnswer.explore.uncertainMixed,b.share.clearAnswer.explore,partner,uncertainMixed,Just random stuff. Nothing big.,,draft,Level 5 draft
+b.share.clearAnswer.mirror,b.share.clearAnswer,you,mirror,So it’s the little things that add up.,,draft,Level 4 draft
+b.share.clearAnswer.mirror.clearAnswer,b.share.clearAnswer.mirror,partner,clearAnswer,Exactly. They really do add up.,,draft,Level 5 draft
+b.share.clearAnswer.mirror.openUp,b.share.clearAnswer.mirror,partner,openUp,Yeah… and some days it all feels like too much.,,draft,Level 5 draft
+b.share.clearAnswer.mirror.uncertainMixed,b.share.clearAnswer.mirror,partner,uncertainMixed,Sort of. Some days I don’t notice them.,,draft,Level 5 draft
+b.share.clearAnswer.share,b.share.clearAnswer,you,share,"For me it was always the small stuff too, like finding the right shop.",,draft,Level 4 draft
+b.share.clearAnswer.share.clearAnswer,b.share.clearAnswer.share,partner,clearAnswer,"Ha, yes! Finding the right shop is a whole adventure.",,draft,Level 5 draft
+b.share.clearAnswer.share.openUp,b.share.clearAnswer.share,partner,openUp,It’s nice to know you went through it too.,,draft,Level 5 draft
+b.share.clearAnswer.share.uncertainMixed,b.share.clearAnswer.share,partner,uncertainMixed,Maybe that’s just part of moving.,,draft,Level 5 draft
+b.share.openUp,b.share,partner,openUp,Yeah… there are days when I come home after work and just feel drained. Even small things like going to the grocery store feel heavier than they should.,,final,
+b.share.openUp.explore,b.share.openUp,you,explore,What makes something like grocery shopping feel heavy?,,draft,Level 4 draft
+b.share.openUp.explore.clearAnswer,b.share.openUp.explore,partner,clearAnswer,Everything takes more effort. Even reading labels.,,draft,Level 5 draft
+b.share.openUp.explore.openUp,b.share.openUp.explore,partner,openUp,"When I’m tired, everything feels harder, and I feel alone.",,draft,Level 5 draft
+b.share.openUp.explore.uncertainMixed,b.share.openUp.explore,partner,uncertainMixed,I don’t really know. It just feels heavy some days.,,draft,Level 5 draft
+b.share.openUp.mirror,b.share.openUp,you,mirror,It sounds like even everyday things take a lot of energy right now.,,draft,Level 4 draft
+b.share.openUp.mirror.clearAnswer,b.share.openUp.mirror,partner,clearAnswer,Exactly. Energy is the hard part.,,draft,Level 5 draft
+b.share.openUp.mirror.openUp,b.share.openUp.mirror,partner,openUp,Yeah… thanks for noticing that.,,draft,Level 5 draft
+b.share.openUp.mirror.uncertainMixed,b.share.openUp.mirror,partner,uncertainMixed,Maybe. Some days are fine.,,draft,Level 5 draft
+b.share.openUp.share,b.share.openUp,you,share,I’ve felt that too. Some days even small errands feel huge.,,draft,Level 4 draft
+b.share.openUp.share.clearAnswer,b.share.openUp.share,partner,clearAnswer,Really? That makes me feel less weird about it.,,draft,Level 5 draft
+b.share.openUp.share.openUp,b.share.openUp.share,partner,openUp,Thanks. It’s nice to not feel alone in this.,,draft,Level 5 draft
+b.share.openUp.share.uncertainMixed,b.share.openUp.share,partner,uncertainMixed,Yeah… I guess it happens to everyone.,,draft,Level 5 draft
+b.share.personalReflection,b.share,partner,personalReflection,Hearing you say that actually helps. I think I’ve been feeling the same way but didn’t really put it into words.,,final,
+b.share.personalReflection.explore,b.share.personalReflection,you,explore,What do you think you’ve been feeling?,,draft,Level 4 draft
+b.share.personalReflection.explore.clearAnswer,b.share.personalReflection.explore,partner,clearAnswer,Maybe that I’ve been lonelier than I wanted to admit.,,draft,Level 5 draft
+b.share.personalReflection.explore.openUp,b.share.personalReflection.explore,partner,openUp,Like I’ve been holding a lot in without noticing.,,draft,Level 5 draft
+b.share.personalReflection.explore.uncertainMixed,b.share.personalReflection.explore,partner,uncertainMixed,I’m not sure yet. I need to think about it.,,draft,Level 5 draft
+b.share.personalReflection.mirror,b.share.personalReflection,you,mirror,It sounds like it helps to hear someone else feels the same.,,draft,Level 4 draft
+b.share.personalReflection.mirror.clearAnswer,b.share.personalReflection.mirror,partner,clearAnswer,It really does.,,draft,Level 5 draft
+b.share.personalReflection.mirror.openUp,b.share.personalReflection.mirror,partner,openUp,"Yeah… it’s a relief, honestly.",,draft,Level 5 draft
+b.share.personalReflection.mirror.uncertainMixed,b.share.personalReflection.mirror,partner,uncertainMixed,I think so.,,draft,Level 5 draft
+b.share.personalReflection.share,b.share.personalReflection,you,share,I’m glad. It helps me to talk about it too.,,draft,Level 4 draft
+b.share.personalReflection.share.clearAnswer,b.share.personalReflection.share,partner,clearAnswer,Then let’s keep talking about it.,,draft,Level 5 draft
+b.share.personalReflection.share.openUp,b.share.personalReflection.share,partner,openUp,I’m really glad we met today.,,draft,Level 5 draft
+b.share.personalReflection.share.uncertainMixed,b.share.personalReflection.share,partner,uncertainMixed,"Yeah, maybe we both needed it.",,draft,Level 5 draft
+c,start,partner,hesitant,I like it… but honestly I’m still trying to get used to a lot of things.,,final,
+c.explore,c,you,explore,What’s been the most difficult part for you day to day?,,final,
+c.explore.clearAnswer,c.explore,partner,clearAnswer,The language barrier sometimes makes everyday tasks frustrating.,,final,
+c.explore.clearAnswer.explore,c.explore.clearAnswer,you,explore,Which tasks are the hardest with the language?,,draft,Level 4 draft
+c.explore.clearAnswer.explore.clearAnswer,c.explore.clearAnswer.explore,partner,clearAnswer,Phone calls are the worst. I avoid them if I can.,,draft,Level 5 draft
+c.explore.clearAnswer.explore.openUp,c.explore.clearAnswer.explore,partner,openUp,Going to the doctor. I get nervous I won’t explain things right.,,draft,Level 5 draft
+c.explore.clearAnswer.explore.uncertainMixed,c.explore.clearAnswer.explore,partner,uncertainMixed,"Hmm, a lot of small things. Hard to pick one.",,draft,Level 5 draft
+c.explore.clearAnswer.mirror,c.explore.clearAnswer,you,mirror,So even simple things take extra effort because of the language.,,draft,Level 4 draft
+c.explore.clearAnswer.mirror.clearAnswer,c.explore.clearAnswer.mirror,partner,clearAnswer,Exactly. Everything takes twice as long.,,draft,Level 5 draft
+c.explore.clearAnswer.mirror.openUp,c.explore.clearAnswer.mirror,partner,openUp,Yeah… and sometimes it makes me feel a bit embarrassed.,,draft,Level 5 draft
+c.explore.clearAnswer.mirror.uncertainMixed,c.explore.clearAnswer.mirror,partner,uncertainMixed,Kind of. Some days it’s easier.,,draft,Level 5 draft
+c.explore.clearAnswer.share,c.explore.clearAnswer,you,share,I’ve been there. Ordering at a café used to make me nervous.,,draft,Level 4 draft
+c.explore.clearAnswer.share.clearAnswer,c.explore.clearAnswer.share,partner,clearAnswer,"Ha, really? That makes me feel better.",,draft,Level 5 draft
+c.explore.clearAnswer.share.openUp,c.explore.clearAnswer.share,partner,openUp,That’s comforting. I thought it was just me.,,draft,Level 5 draft
+c.explore.clearAnswer.share.uncertainMixed,c.explore.clearAnswer.share,partner,uncertainMixed,Maybe everyone goes through that.,,draft,Level 5 draft
+c.explore.openUp,c.explore,partner,openUp,I feel a little homesick sometimes. Missing friends and family is tough.,,final,
+c.explore.openUp.explore,c.explore.openUp,you,explore,Who do you miss the most?,,draft,Level 4 draft
+c.explore.openUp.explore.clearAnswer,c.explore.openUp.explore,partner,clearAnswer,My mum. We used to talk every day.,,draft,Level 5 draft
+c.explore.openUp.explore.openUp,c.explore.openUp.explore,partner,openUp,My best friend. We did everything together.,,draft,Level 5 draft
+c.explore.openUp.explore.uncertainMixed,c.explore.openUp.explore,partner,uncertainMixed,"Everyone, a little. It’s hard to say.",,draft,Level 5 draft
+c.explore.openUp.mirror,c.explore.openUp,you,mirror,It sounds like you really miss the people back home.,,draft,Level 4 draft
+c.explore.openUp.mirror.clearAnswer,c.explore.openUp.mirror,partner,clearAnswer,I really do.,,draft,Level 5 draft
+c.explore.openUp.mirror.openUp,c.explore.openUp.mirror,partner,openUp,Yeah… it’s nice to say that out loud.,,draft,Level 5 draft
+c.explore.openUp.mirror.uncertainMixed,c.explore.openUp.mirror,partner,uncertainMixed,Sometimes. Other days I’m okay.,,draft,Level 5 draft
+c.explore.openUp.share,c.explore.openUp,you,share,I get that. I still miss home sometimes too.,,draft,Level 4 draft
+c.explore.openUp.share.clearAnswer,c.explore.openUp.share,partner,clearAnswer,Do you? How do you deal with it?,,draft,Level 5 draft
+c.explore.openUp.share.openUp,c.explore.openUp.share,partner,openUp,Thanks. It helps to know it doesn’t fully go away.,,draft,Level 5 draft
+c.explore.openUp.share.uncertainMixed,c.explore.openUp.share,partner,uncertainMixed,Yeah… I guess it never really stops.,,draft,Level 5 draft
+c.explore.uncertainMixed,c.explore,partner,uncertainMixed,"Some things are fine, some things… not so much.",,final,
+c.explore.uncertainMixed.explore,c.explore.uncertainMixed,you,explore,Which things are not so fine?,,draft,Level 4 draft
+c.explore.uncertainMixed.explore.clearAnswer,c.explore.uncertainMixed.explore,partner,clearAnswer,Mostly feeling like I don’t fit in yet.,,draft,Level 5 draft
+c.explore.uncertainMixed.explore.openUp,c.explore.uncertainMixed.explore,partner,openUp,"Honestly, being alone more than I expected.",,draft,Level 5 draft
+c.explore.uncertainMixed.explore.uncertainMixed,c.explore.uncertainMixed.explore,partner,uncertainMixed,I don’t really want to get into it right now.,,draft,Level 5 draft
+c.explore.uncertainMixed.mirror,c.explore.uncertainMixed,you,mirror,So it’s a bit of a mix right now.,,draft,Level 4 draft
+c.explore.uncertainMixed.mirror.clearAnswer,c.explore.uncertainMixed.mirror,partner,clearAnswer,"Yeah, exactly.",,draft,Level 5 draft
+c.explore.uncertainMixed.mirror.openUp,c.explore.uncertainMixed.mirror,partner,openUp,Yeah… thanks for not pushing.,,draft,Level 5 draft
+c.explore.uncertainMixed.mirror.uncertainMixed,c.explore.uncertainMixed.mirror,partner,uncertainMixed,I guess.,,draft,Level 5 draft
+c.explore.uncertainMixed.redirect,c.explore.uncertainMixed,you,redirect,What about the fine things? What’s been going well?,,draft,Level 4 draft
+c.explore.uncertainMixed.redirect.clearAnswer,c.explore.uncertainMixed.redirect,partner,clearAnswer,"My new apartment is really cosy, actually.",,draft,Level 5 draft
+c.explore.uncertainMixed.redirect.openUp,c.explore.uncertainMixed.redirect,partner,openUp,Meeting people like you has been the best part.,,draft,Level 5 draft
+c.explore.uncertainMixed.redirect.uncertainMixed,c.explore.uncertainMixed.redirect,partner,uncertainMixed,"Hmm, not sure. Maybe the weather?",,draft,Level 5 draft
+c.share,c,you,share,I had a similar feeling when I first moved somewhere new.,,final,
+c.share.curiousFollowUp,c.share,partner,curiousFollowUp,Oh really? Where did you move from?,,final,
+c.share.curiousFollowUp.share,c.share.curiousFollowUp,you,share,I moved from a small town for work. It took me a while to settle in.,,draft,Level 4 draft
+c.share.curiousFollowUp.share.clearAnswer,c.share.curiousFollowUp.share,partner,clearAnswer,Oh nice. Did it get easier after a while?,,draft,Level 5 draft
+c.share.curiousFollowUp.share.openUp,c.share.curiousFollowUp.share,partner,openUp,That makes me feel hopeful. How long did it take?,,draft,Level 5 draft
+c.share.curiousFollowUp.share.uncertainMixed,c.share.curiousFollowUp.share,partner,uncertainMixed,"Hmm, I guess it’s different for everyone.",,draft,Level 5 draft
+c.share.curiousFollowUp.explore,c.share.curiousFollowUp,you,explore,"From a small town, for work. What made you choose this city?",,draft,Level 4 draft
+c.share.curiousFollowUp.explore.clearAnswer,c.share.curiousFollowUp.explore,partner,clearAnswer,A job offer. It felt like now or never.,,draft,Level 5 draft
+c.share.curiousFollowUp.explore.openUp,c.share.curiousFollowUp.explore,partner,openUp,"Honestly, I needed a fresh start.",,draft,Level 5 draft
+c.share.curiousFollowUp.explore.uncertainMixed,c.share.curiousFollowUp.explore,partner,uncertainMixed,It just kind of happened.,,draft,Level 5 draft
+c.share.curiousFollowUp.redirect,c.share.curiousFollowUp,you,redirect,"Not far, actually! But I’d love to hear more about your move.",,draft,Level 4 draft
+c.share.curiousFollowUp.redirect.clearAnswer,c.share.curiousFollowUp.redirect,partner,clearAnswer,"Well, it was a big decision, but I’m glad I did it.",,draft,Level 5 draft
+c.share.curiousFollowUp.redirect.openUp,c.share.curiousFollowUp.redirect,partner,openUp,It was scary. I almost didn’t come.,,draft,Level 5 draft
+c.share.curiousFollowUp.redirect.uncertainMixed,c.share.curiousFollowUp.redirect,partner,uncertainMixed,"There’s not much to tell, really.",,draft,Level 5 draft
+c.share.lightEngagement,c.share,partner,lightEngagement,"Oh wow, that sounds like a big change. How was it for you at the beginning?",,final,
+c.share.lightEngagement.share,c.share.lightEngagement,you,share,"Honestly, the first few months were lonely, but it got better.",,draft,Level 4 draft
+c.share.lightEngagement.share.clearAnswer,c.share.lightEngagement.share,partner,clearAnswer,Lonely is a good word for it. What helped you?,,draft,Level 5 draft
+c.share.lightEngagement.share.openUp,c.share.lightEngagement.share,partner,openUp,That’s really good to hear. It gives me hope.,,draft,Level 5 draft
+c.share.lightEngagement.share.uncertainMixed,c.share.lightEngagement.share,partner,uncertainMixed,"Hmm, I hope it gets better for me too.",,draft,Level 5 draft
+c.share.lightEngagement.mirror,c.share.lightEngagement,you,mirror,It was a big change—kind of like what you’re going through now.,,draft,Level 4 draft
+c.share.lightEngagement.mirror.clearAnswer,c.share.lightEngagement.mirror,partner,clearAnswer,"Yeah, exactly like that.",,draft,Level 5 draft
+c.share.lightEngagement.mirror.openUp,c.share.lightEngagement.mirror,partner,openUp,Yeah… it’s nice to talk to someone who gets it.,,draft,Level 5 draft
+c.share.lightEngagement.mirror.uncertainMixed,c.share.lightEngagement.mirror,partner,uncertainMixed,Maybe. Every move is different though.,,draft,Level 5 draft
+c.share.lightEngagement.explore,c.share.lightEngagement,you,explore,It was hard at first. What has the beginning been like for you?,,draft,Level 4 draft
+c.share.lightEngagement.explore.clearAnswer,c.share.lightEngagement.explore,partner,clearAnswer,Busy. Lots of new things every day.,,draft,Level 5 draft
+c.share.lightEngagement.explore.openUp,c.share.lightEngagement.explore,partner,openUp,"Honestly, harder than I expected.",,draft,Level 5 draft
+c.share.lightEngagement.explore.uncertainMixed,c.share.lightEngagement.explore,partner,uncertainMixed,"Kind of a blur, to be honest.",,draft,Level 5 draft
+c.share.relief,c.share,partner,relief,That actually makes me feel better… I was starting to think I was the only one feeling a bit lost sometimes.,,final,
+c.share.relief.explore,c.share.relief,you,explore,When do you feel the most lost?,,draft,Level 4 draft
+c.share.relief.explore.clearAnswer,c.share.relief.explore,partner,clearAnswer,Mostly in the evenings when it’s quiet.,,draft,Level 5 draft
+c.share.relief.explore.openUp,c.share.relief.explore,partner,openUp,When I see friends back home posting photos together.,,draft,Level 5 draft
+c.share.relief.explore.uncertainMixed,c.share.relief.explore,partner,uncertainMixed,I don’t know. It just comes and goes.,,draft,Level 5 draft
+c.share.relief.mirror,c.share.relief,you,mirror,It sounds like it helps to know you’re not alone.,,draft,Level 4 draft
+c.share.relief.mirror.clearAnswer,c.share.relief.mirror,partner,clearAnswer,It really does.,,draft,Level 5 draft
+c.share.relief.mirror.openUp,c.share.relief.mirror,partner,openUp,Yeah… I really needed to hear that today.,,draft,Level 5 draft
+c.share.relief.mirror.uncertainMixed,c.share.relief.mirror,partner,uncertainMixed,I think so.,,draft,Level 5 draft
+c.share.relief.share,c.share.relief,you,share,You’re definitely not the only one. Most people feel that way at first.,,draft,Level 4 draft
+c.share.relief.share.clearAnswer,c.share.relief.share,partner,clearAnswer,That’s good to know.,,draft,Level 5 draft
+c.share.relief.share.openUp,c.share.relief.share,partner,openUp,Thank you. That really helps.,,draft,Level 5 draft
+c.share.relief.share.uncertainMixed,c.share.relief.share,partner,uncertainMixed,I hope so.,,draft,Level 5 draft
+c.redirect,c,you,redirect,Have you found anything that helps you feel more comfortable here?,,final,
+c.redirect.clearAnswer,c.redirect,partner,clearAnswer,"Yeah, going to the same few places and having a routine has helped a lot.",,final,
+c.redirect.clearAnswer.explore,c.redirect.clearAnswer,you,explore,What are some of your regular places?,,draft,Level 4 draft
+c.redirect.clearAnswer.explore.clearAnswer,c.redirect.clearAnswer.explore,partner,clearAnswer,A café by the river and the library near my place.,,draft,Level 5 draft
+c.redirect.clearAnswer.explore.openUp,c.redirect.clearAnswer.explore,partner,openUp,"The bakery. The owner always says hi, and it feels like home.",,draft,Level 5 draft
+c.redirect.clearAnswer.explore.uncertainMixed,c.redirect.clearAnswer.explore,partner,uncertainMixed,"Just a few shops, nothing special.",,draft,Level 5 draft
+c.redirect.clearAnswer.mirror,c.redirect.clearAnswer,you,mirror,So having a routine makes things feel more familiar.,,draft,Level 4 draft
+c.redirect.clearAnswer.mirror.clearAnswer,c.redirect.clearAnswer.mirror,partner,clearAnswer,Exactly. It makes things feel less random.,,draft,Level 5 draft
+c.redirect.clearAnswer.mirror.openUp,c.redirect.clearAnswer.mirror,partner,openUp,Yeah… it’s like having a little anchor.,,draft,Level 5 draft
+c.redirect.clearAnswer.mirror.uncertainMixed,c.redirect.clearAnswer.mirror,partner,uncertainMixed,I guess. I haven’t thought about it that way.,,draft,Level 5 draft
+c.redirect.clearAnswer.share,c.redirect.clearAnswer,you,share,Same for me—having a favorite café really helped.,,draft,Level 4 draft
+c.redirect.clearAnswer.share.clearAnswer,c.redirect.clearAnswer.share,partner,clearAnswer,"Oh, which café? I’m always looking for new ones.",,draft,Level 5 draft
+c.redirect.clearAnswer.share.openUp,c.redirect.clearAnswer.share,partner,openUp,That’s nice. It’s good to know it helped you too.,,draft,Level 5 draft
+c.redirect.clearAnswer.share.uncertainMixed,c.redirect.clearAnswer.share,partner,uncertainMixed,Maybe I should find a favourite one too.,,draft,Level 5 draft
+c.redirect.openUp,c.redirect,partner,openUp,Talking to people here has made it feel less lonely.,,final,
+c.redirect.openUp.explore,c.redirect.openUp,you,explore,Who have you been talking to?,,draft,Level 4 draft
+c.redirect.openUp.explore.clearAnswer,c.redirect.openUp.explore,partner,clearAnswer,"A few people from work, and a language exchange group.",,draft,Level 5 draft
+c.redirect.openUp.explore.openUp,c.redirect.openUp.explore,partner,openUp,"Mostly online friends like you, honestly.",,draft,Level 5 draft
+c.redirect.openUp.explore.uncertainMixed,c.redirect.openUp.explore,partner,uncertainMixed,Just a few people here and there.,,draft,Level 5 draft
+c.redirect.openUp.mirror,c.redirect.openUp,you,mirror,It sounds like connecting with people has really helped.,,draft,Level 4 draft
+c.redirect.openUp.mirror.clearAnswer,c.redirect.openUp.mirror,partner,clearAnswer,It really has.,,draft,Level 5 draft
+c.redirect.openUp.mirror.openUp,c.redirect.openUp.mirror,partner,openUp,Yeah… I didn’t expect it to matter this much.,,draft,Level 5 draft
+c.redirect.openUp.mirror.uncertainMixed,c.redirect.openUp.mirror,partner,uncertainMixed,"Some days, yeah.",,draft,Level 5 draft
+c.redirect.openUp.share,c.redirect.openUp,you,share,I’m glad we’re talking too. It’s nice to finally meet in person.,,draft,Level 4 draft
+c.redirect.openUp.share.clearAnswer,c.redirect.openUp.share,partner,clearAnswer,Me too! It feels different from chatting online.,,draft,Level 5 draft
+c.redirect.openUp.share.openUp,c.redirect.openUp.share,partner,openUp,"Same. I was nervous, but this feels really easy.",,draft,Level 5 draft
+c.redirect.openUp.share.uncertainMixed,c.redirect.openUp.share,partner,uncertainMixed,"Yeah, it’s nice.",,draft,Level 5 draft
+c.redirect.uncertainMixed,c.redirect,partner,uncertainMixed,Not really yet… I’m still trying to figure that out.,,final,
+c.redirect.uncertainMixed.explore,c.redirect.uncertainMixed,you,explore,What do you think might help?,,draft,Level 4 draft
+c.redirect.uncertainMixed.explore.clearAnswer,c.redirect.uncertainMixed.explore,partner,clearAnswer,Maybe finding a hobby or a group to join.,,draft,Level 5 draft
+c.redirect.uncertainMixed.explore.openUp,c.redirect.uncertainMixed.explore,partner,openUp,"Honestly, just having someone to check in with.",,draft,Level 5 draft
+c.redirect.uncertainMixed.explore.uncertainMixed,c.redirect.uncertainMixed.explore,partner,uncertainMixed,I’m not sure. That’s kind of the problem.,,draft,Level 5 draft
+c.redirect.uncertainMixed.mirror,c.redirect.uncertainMixed,you,mirror,So you’re still finding what works for you.,,draft,Level 4 draft
+c.redirect.uncertainMixed.mirror.clearAnswer,c.redirect.uncertainMixed.mirror,partner,clearAnswer,"Yeah, exactly.",,draft,Level 5 draft
+c.redirect.uncertainMixed.mirror.openUp,c.redirect.uncertainMixed.mirror,partner,openUp,Yeah… it’s nice to not have it all figured out together.,,draft,Level 5 draft
+c.redirect.uncertainMixed.mirror.uncertainMixed,c.redirect.uncertainMixed.mirror,partner,uncertainMixed,I guess.,,draft,Level 5 draft
+c.redirect.uncertainMixed.redirect,c.redirect.uncertainMixed,you,redirect,Maybe we could explore a few places together?,,draft,Level 4 draft
+c.redirect.uncertainMixed.redirect.clearAnswer,c.redirect.uncertainMixed.redirect,partner,clearAnswer,I’d really like that!,,draft,Level 5 draft
+c.redirect.uncertainMixed.redirect.openUp,c.redirect.uncertainMixed.redirect,partner,openUp,"That would mean a lot to me, actually.",,draft,Level 5 draft
+c.redirect.uncertainMixed.redirect.uncertainMixed,c.redirect.uncertainMixed.redirect,partner,uncertainMixed,Maybe… let’s see.,,draft,Level 5 draft

@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/copy-script.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-script.mjs",
     "build": "tsc --noEmit -p . && vite build",
     "preview": "vite preview",
     "figma:extract": "node figma/extract.mjs",

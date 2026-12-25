@@ -13,7 +13,7 @@ export let stageScale = 1;
 export const setStageScale = (s: number) => { stageScale = s; };
 
 export type FigEl = HTMLElement & { __fig?: { f?: Paint[]; st?: Paint[]; w: number; h: number; text?: boolean; svg?: boolean } };
-type Box = { el: FigEl; x: number; y: number; w: number; h: number; o: number; txt?: string; f?: Paint[]; st?: Paint[]; copy?: HTMLElement };
+type Box = { el: FigEl; x: number; y: number; w: number; h: number; o: number; /** opacity its parents give it */ po: number; /** its parents' mirroring */ m: Mirror; txt?: string; f?: Paint[]; st?: Paint[]; copy?: HTMLElement };
 export type Snapshot = Map<string, Box> & { root?: { w: number; h: number; f?: Paint[]; st?: Paint[] } };
 
 function walkLayers(root: HTMLElement, fn: (key: string, el: FigEl) => void) {
@@ -30,15 +30,25 @@ function walkLayers(root: HTMLElement, fn: (key: string, el: FigEl) => void) {
   };
   go(root, '');
 }
+type Mirror = [number, number];
+const NO_MIRROR: Mirror = [1, 1];
+const ownMirror = (el: HTMLElement): Mirror => { const m = /scale\((-?1), (-?1)\)/.exec(el.style?.transform || ''); return m ? [+m[1], +m[2]] : NO_MIRROR; };
+/** The mirroring (±1 across, ±1 down) a layer's parents give it: inside a mirrored parent, `left` counts from the right. */
+function mirrorIn(el: HTMLElement | null, seen: Map<HTMLElement, Mirror>): Mirror {
+  if (!el) return NO_MIRROR;
+  let m = seen.get(el);
+  if (!m) { const a = ownMirror(el), b = mirrorIn(el.parentElement, seen); seen.set(el, m = [a[0] * b[0], a[1] * b[1]]); }
+  return m;
+}
 const parentKeyOf = (k: string) => k.slice(0, k.lastIndexOf('/'));
 
 /** Every layer's box (relative to `root`, design px), opacity, text and paints. */
 export function snapshot(root: HTMLElement): Snapshot {
-  const base = root.getBoundingClientRect(), s = stageScale, map: Snapshot = new Map();
+  const base = root.getBoundingClientRect(), s = stageScale, map: Snapshot = new Map(), mirrors = new Map<HTMLElement, Mirror>();
   walkLayers(root, (k, el) => {
     const r = el.getBoundingClientRect();
-    const fig = el.__fig;
-    map.set(k, { el, x: (r.left - base.left) / s, y: (r.top - base.top) / s, w: r.width / s, h: r.height / s, o: +getComputedStyle(el).opacity,
+    const fig = el.__fig, up = map.get(parentKeyOf(k));
+    map.set(k, { el, po: up ? up.o * up.po : 1, m: mirrorIn(el.parentElement, mirrors), x: (r.left - base.left) / s, y: (r.top - base.top) / s, w: r.width / s, h: r.height / s, o: +getComputedStyle(el).opacity,
       txt: fig?.text ? el.textContent || '' : undefined, f: fig?.f, st: fig?.st,
       // text as it reads now: if its words change, React rewrites this element before the old words fade out
       copy: fig?.text ? el.cloneNode(true) as HTMLElement : undefined });
@@ -88,10 +98,10 @@ export function prepareSmart(root: HTMLElement, old: Snapshot, opts: { animateRo
   const LAYOUT = ['position', 'left', 'top', 'width', 'height', 'margin', 'flex', 'min-width', 'min-height', 'right', 'bottom', 'align-self', 'transform', 'transform-origin'];
 
   // 1. freeze the new layout: every layer absolutely positioned at its new box, inside its DOM parent
-  const writes: [FigEl, number, number, number, number][] = [];
+  const writes: [FigEl, number, number, number, number][] = [], mirrors = new Map<HTMLElement, Mirror>();
   walkLayers(root, (_k, el) => {
-    const r = el.getBoundingClientRect(), pr = el.parentElement!.getBoundingClientRect();
-    writes.push([el, (r.left - pr.left) / s, (r.top - pr.top) / s, r.width / s, r.height / s]);
+    const r = el.getBoundingClientRect(), pr = el.parentElement!.getBoundingClientRect(), m = mirrorIn(el.parentElement, mirrors);
+    writes.push([el, (m[0] < 0 ? pr.right - r.right : r.left - pr.left) / s, (m[1] < 0 ? pr.bottom - r.bottom : r.top - pr.top) / s, r.width / s, r.height / s]);
   });
   for (const [el, x, y, w, h] of writes) {
     freeze(el, LAYOUT);
@@ -101,12 +111,16 @@ export function prepareSmart(root: HTMLElement, old: Snapshot, opts: { animateRo
   }
   for (const c of new Set(writes.map(w => w[0].parentElement!))) if (getComputedStyle(c).position === 'static') { freeze(c, ['position']); c.style.position = 'relative'; }
 
+  type Rect = { x: number; y: number; w: number; h: number };
+  const sizeOf = (snap: Snapshot) => ({ w: snap.root?.w || 0, h: snap.root?.h || 0 });
+  // a box in its parent's own axes
+  const within = (b: Rect, p: Rect, m: Mirror) => ({ x: m[0] < 0 ? p.x + p.w - b.x - b.w : b.x - p.x, y: m[1] < 0 ? p.y + p.h - b.y - b.h : b.y - p.y });
   const relOld = (k: string, o: Box) => {
     const po = old.get(parentKeyOf(k)), pn = now.get(parentKeyOf(k));
-    const ref = po && pn ? po : (pn || { x: 0, y: 0 });
-    return { x: o.x - ref.x, y: o.y - ref.y };
+    const ref = po && pn ? po : (pn || { x: 0, y: 0, ...sizeOf(old) });
+    return within(o, ref, now.get(k)!.m);
   };
-  const relNow = (k: string, n: Box) => { const pn = now.get(parentKeyOf(k)) || { x: 0, y: 0 }; return { x: n.x - pn.x, y: n.y - pn.y }; };
+  const relNow = (k: string, n: Box) => within(n, now.get(parentKeyOf(k)) || { x: 0, y: 0, ...sizeOf(now) }, n.m);
 
   // 2. what each layer does, as functions of the progress k (0 → 1, a spring may overshoot)
   const steps: ((k: number) => void)[] = [];
@@ -114,7 +128,17 @@ export function prepareSmart(root: HTMLElement, old: Snapshot, opts: { animateRo
   const paintsOf = (el: FigEl, f0?: Paint[], f1?: Paint[], s0?: Paint[], s1?: Paint[]) => {
     const one = (from: Paint[] | undefined, to: Paint[] | undefined, target: HTMLElement | null, border: boolean) => {
       if (!target || !from || !to || sameJSON(from, to) || from.length !== to.length) return;
-      if (border) {
+      if (!border && to.some((p, i) => p.ct && from[i].img === p.img && !sameJSON(p.ct, from[i].ct))) {
+        // a photo whose crop changes zooms: its size and place move too, each fill on the element that draws it
+        const els = [...el.querySelectorAll(':scope > .f-fill')] as HTMLElement[];
+        els.forEach(e => freeze(e, ['background-image', 'background-size', 'background-position']));
+        steps.push(q => {
+          const w = target.offsetWidth, h = target.offsetHeight;
+          const L = bgLayers(from.map((p, i) => mixPaint(p, to[i], Math.min(1, Math.max(0, q)), w, h)), w, h);
+          const draw = (e: HTMLElement, l: typeof L) => { e.style.backgroundImage = l.map(x => x.image).join(', '); e.style.backgroundSize = l.map(x => x.size).join(', '); e.style.backgroundPosition = l.map(x => x.pos).join(', '); };
+          if (els.length > 1) L.slice().reverse().forEach((l, i) => els[i] && draw(els[i], [l])); else draw(target, L);
+        });
+      } else if (border) {
         freeze(target, ['border-color']);
         steps.push(q => { const c = mixPaint(from[0], to[0], Math.min(1, Math.max(0, q))).c; if (c) target.style.borderColor = c; });
       } else {
@@ -171,12 +195,17 @@ export function prepareSmart(root: HTMLElement, old: Snapshot, opts: { animateRo
   const ghosts = document.createElement('div');
   ghosts.className = 'f-ghost';
   ghosts.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;overflow:visible;z-index:0';
-  const addGhost = (o: Box, to?: Box) => {
+  // (they are drawn outside their parents, so they carry the parents' opacity: a line inside a message that isn't
+  // shown yet stays unseen)
+  const addGhost = (o: Box, to?: Box, po1 = to ? to.po : o.po) => {
+    // already unseen (the options of a question that was just answered): there is nothing to fade out, even when the
+    // parent it was hidden with comes back with other contents
+    if (o.o * o.po < .01) return;
     const g = (o.copy || o.el).cloneNode(true) as HTMLElement;
-    Object.assign(g.style, { position: 'absolute', left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', margin: '0', transform: 'none', flex: 'none', opacity: String(o.o) });
+    Object.assign(g.style, { position: 'absolute', left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', margin: '0', transform: 'none', flex: 'none', opacity: String(o.o * o.po) });
     ghosts.append(g);
     steps.push(q => {
-      g.style.opacity = String(Math.max(0, o.o * (1 - Math.min(1, q))));
+      g.style.opacity = String(Math.max(0, o.o * lerp(o.po, po1, Math.min(1, q)) * (1 - Math.min(1, q))));
       if (to) { g.style.left = lerp(o.x, to.x, q) + 'px'; g.style.top = lerp(o.y, to.y, q) + 'px'; }
     });
   };
@@ -185,7 +214,8 @@ export function prepareSmart(root: HTMLElement, old: Snapshot, opts: { animateRo
     if (now.has(k)) continue;
     const pk = parentKeyOf(k);
     if (pk && !now.has(pk) && old.has(pk)) continue; // the outermost old layer only
-    addGhost(o);
+    const pn = now.get(pk);
+    addGhost(o, undefined, pn ? pn.o * pn.po : o.po);
   }
   if (ghosts.children.length) root.append(ghosts);
 

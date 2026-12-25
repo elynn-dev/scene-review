@@ -6,6 +6,7 @@
 //   node figma/build.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.dirname(HERE);
@@ -52,6 +53,14 @@ if (bm) {
 
 // (The TODAY panel's Review button is the button40px component in the panel component itself now.)
 
+// chipBig names its text layer "textContainer" in the default variant and "enthusiasticContainer" in hover / action:
+// one name, so an instance's own words stay when its state changes (as they do in the file).
+{
+  const visit = (n, inChip) => { if (inChip && n.n === 'enthusiasticContainer') n.n = 'textContainer'; (n.k || []).forEach(c => visit(c, n.comp === 'chipBig' || (inChip && n.t !== 'INSTANCE'))); };
+  for (const f of Object.values(screens)) visit(f);
+  for (const [name, s] of Object.entries(sets)) for (const v of s.v) (v.k || []).forEach(c => visit(c, name === 'chipBig'));
+}
+
 // The play button in every frame is the `button` component: frame instances override only their opacity and
 // links (kept here), and some frames still hold an old detached copy (a frame named "button"), replaced the same way.
 for (const f of Object.values(screens)) {
@@ -66,22 +75,74 @@ for (const f of Object.values(screens)) {
   swap(f); swap(f.k?.find(c => c.n === 'zoomInOut'));
 }
 
+// savingWord-10 / 11: their Definition field's words are set through the component's text property, which the export
+// missed (it listed no override): the same field as savingWord-9's, shown (read from the file: same place, opacity 1).
+{
+  const field = f => { const w = n => n.n === 'section-2' ? n : (n.k || []).map(w).find(Boolean); return w(f)?.k.find(c => c.n === 'form'); };
+  const from = screens['savingWord-9'] && field(screens['savingWord-9']);
+  for (const s of ['savingWord-10', 'savingWord-11']) {
+    const to = screens[s] && field(screens[s]);
+    if (from?.k && to?.ref) { const { x, y } = to; delete to.ref; Object.assign(to, JSON.parse(JSON.stringify(from)), { x, y }); to.k[0].k[0].op = undefined; }
+  }
+}
+
 // Flipped (mirrored) layers, from figma/raw/flips: [frame or "set{variant props}", layer path, 'H' | 'V'].
 // A variant's own root flip is carried by its instances (the frames list them), so only layers inside count.
 const flipList = raw.filter(d => d.flips).flatMap(d => d.flips);
 const rootFlips = new Map(); // variant roots that are themselves mirrored: their layers' boxes are mirrored
 if (flipList.length) {
   const flipsRaw = { flips: flipList };
-  const at = (root, path) => { let n = root; for (const name of path.split('/').filter(Boolean)) { n = (n.k || []).find(c => c.n === name); if (!n) return null; } return n; };
+  // layers can share a path (four cards in a list): the first entry for a path is its first layer, and so on
+  const at = (root, path) => path.split('/').filter(Boolean).reduce((ns, name) => ns.flatMap(n => (n.k || []).filter(c => c.n === name)), [root]);
+  const nth = new Map();
   for (const [label, path, axis] of flipsRaw.flips) {
     if (axis.length > 1) continue;
     const m = /^(.*?)(\{.*\})?$/.exec(label);
     let root = null;
     if (m[2]) { const props = JSON.parse(m[2]); root = sets[m[1]]?.v.find(v => JSON.stringify(v.props) === JSON.stringify(props)); if (!path) { if (root) rootFlips.set(root, axis); continue; } }
     else root = screens[label] || comps[label];
-    const n = root && at(root, path);
-    if (n) n.flip = axis;
+    if (!root) continue;
+    const key = label + path, i = nth.get(key) || 0, all = at(root, path);
+    nth.set(key, i + 1);
+    if (all.length) all[i % all.length].flip = axis; // (listed again by a newer export: the newer one counts)
   }
+}
+
+// A component that itself lies turned on the page (slider: 180°, practice background: 90°) has its layers' boxes
+// measured as they lie, so an instance turned the same way isn't turned again.
+{
+  const turned = new Map(); // component (set) name → its own rotation
+  const drop = n => { delete n.rot; delete n.lw; delete n.lh; };
+  for (const [name, c] of Object.entries(comps)) if (c.rot) { turned.set(name, c.rot); drop(c); }
+  for (const [name, s] of Object.entries(sets)) for (const v of s.v) if (v.rot) { turned.set(name, v.rot); drop(v); }
+  // A mirrored component reads as turned 180° (slider): inside it, "180°" is just the mirroring its instances already
+  // carry, and a layer without it (the progress bar's gradient) lies the other way round from its parent.
+  const inMirrored = n => { for (const c of n.k || []) { if (Math.abs(c.rot || 0) === 180) { drop(c); inMirrored(c); } else if (!c.rot && !c.flip && !c.k && !c.comp && !c.svg) c.flip = 'H'; } };
+  for (const c of Object.values(comps)) if (c.flip) inMirrored(c);
+  for (const s of Object.values(sets)) for (const v of s.v) if (rootFlips.has(v)) inMirrored(v);
+  const visit = n => { if (n.comp && n.rot && turned.get(n.comp) !== undefined && Math.abs(turned.get(n.comp)) === Math.abs(n.rot)) drop(n);
+    if (n.comp && n.flip && Math.abs(turned.get(n.comp) || 0) === 180) inMirrored(n); // an instance's own copy of its layers
+    (n.k || []).forEach(visit); };
+  if (turned.size) console.log('turned components:', [...turned]);
+  for (const r of [...Object.values(screens), ...Object.values(comps), ...Object.values(sets).flatMap(s => s.v)]) visit(r);
+}
+
+// The "You" message's fill and stroke are white in Overlay mode over the dark practice screen, on a layer that also
+// blurs what is behind it. In a browser such a layer can't blend with what it blurs, so the same colours are written
+// as plain white: overlay lightens a backdrop of brightness b by a × b, plain white at a' by a' × (1 - b).
+{
+  const b = 0.21, k = b / (1 - b); // the practice screen behind the message
+  const plain = ps => ps?.map(p => p.b === 'OVERLAY' && p.s?.every(([c]) => c.startsWith('#ffffff')) ? { ...p, b: undefined, s: p.s.map(([c, x]) => ['#ffffff' + Math.round(parseInt(c.slice(7) || 'ff', 16) * k).toString(16).padStart(2, '0'), x]) } : p);
+  const visit = n => { if (n.comp === 'dialogue') { n.f = plain(n.f); n.st = plain(n.st); } (n.k || []).forEach(visit); };
+  for (const f of Object.values(screens)) visit(f);
+  if (comps.dialogue) { comps.dialogue.f = plain(comps.dialogue.f); comps.dialogue.st = plain(comps.dialogue.st); }
+}
+
+// A tiled fill's tile width in px (figma/raw/tiles; newer exports carry it as `ts`)
+{
+  const tiles = Object.assign({}, ...raw.map(d => d.tiles || {}));
+  const visit = n => { for (const p of n.f || []) if (p.m === 'TILE' && !p.ts && tiles[p.img]) p.ts = tiles[p.img]; (n.k || []).forEach(visit); };
+  for (const r of [...Object.values(screens), ...Object.values(comps), ...Object.values(sets).flatMap(s => s.v)]) visit(r);
 }
 
 // Inside a mirrored layer, Figma's boxes are page-axis; the renderer mirrors the layer itself, so its contents get
@@ -131,14 +192,16 @@ const allRoots = () => [
 ];
 // vectors inside hidden layers can't be exported by Figma; the same layer is exported where it is visible
 // (another variant of the component, or another frame): use that drawing.
+// (a drawing made at the same size first: the same icon is drawn with other proportions where it is scaled)
 const known = new Map();
-for (const [root, r] of allRoots()) walk(r, (n, ctx, rel) => { if (n.svg && (ctx || root)) known.set((ctx || root) + '|' + rel, { svg: n.svg, rb: n.rb }); }, root, '');
+const size = n => `|${Math.round(n.w)}x${Math.round(n.h)}`;
+for (const [root, r] of allRoots()) walk(r, (n, ctx, rel) => { if (n.svg && (ctx || root)) { const key = (ctx || root) + '|' + rel, v = { svg: n.svg, rb: n.rb }; known.set(key, v); if (!known.has(key + size(n))) known.set(key + size(n), v); } }, root, '');
 let filled = 0, mask = 0;
 for (const [root, r] of allRoots()) walk(r, (n, ctx, rel) => {
   if (n.mask && !n.svg && !n.k && (n.n === 'lights' || n.n === 'lightsGroup') && svg.buttonLights) { n.svg = 'buttonLights'; mask++; return; }
   const vec = ['VECTOR', 'LINE', 'BOOLEAN_OPERATION', 'STAR', 'POLYGON', 'REGULAR_POLYGON'].includes(n.t) || (n.t === 'GROUP' && !n.k);
   if (!vec || n.svg) return;
-  const k = known.get((ctx || root) + '|' + rel);
+  const key = (ctx || root) + '|' + rel, k = known.get(key + size(n)) || known.get(key);
   if (k) { n.svg = k.svg; if (k.rb && !n.rb) n.rb = scaleRb(k, n); filled++; }
 }, root, '');
 // Icon colours a component sets on a hidden icon (figma/raw/btnIcon: [set, variant props, layer path, colour]):
@@ -153,9 +216,44 @@ for (const [set, props, lpath, colour] of raw.filter(d => d.strokes).flatMap(d =
 }
 function scaleRb() { return undefined; } // render bounds differ by size; the drawing is scaled to the layer box
 
+// Two icon components whose lines stick out of their own box: the export has no render bounds for them (Figma clips
+// them to a component's box), so the drawing was squeezed into the box and the icon grew when its hover state (drawn
+// at full size) came. Where the drawing starts: the first ring's centre in it, less that centre in the box.
+for (const [name, x, y] of [['doubleCircle', -0.52, -0.52], ['lineGraph', -0.56, -0.56]]) {
+  const c = comps[name], m = c?.svg && !c.rb && /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg[c.svg]);
+  if (m) c.rb = [x, y, +m[1], +m[2]];
+}
+
+// the nav's home icon: the resting one is exported as one drawing, its hover state as two rings. As rings in both, the
+// rings stay the same layers (as one drawing it was swapped for them, which made it blink)
+{
+  const rings = sets['.mainNavItem']?.v.find(v => v.props.state === 'hover' && v.props.menu === 'home')?.k?.[0]?.k;
+  const c = comps.doubleCircle;
+  if (rings && c?.svg) {
+    const color = /stroke="(#[0-9A-Fa-f]{6})"/.exec(svg[c.svg])[1].toLowerCase();
+    c.k = rings.map(r => ({ ...r, st: [{ c: color, v: 'icon/default' }] })); delete c.svg; delete c.rb;
+  }
+}
+
+// pictures in figma/img are small copies of the layer as Figma draws it (the report's blurred background): already
+// cropped and coloured
+{
+  const visit = n => { n.f = n.f?.map(p => p.img && fs.existsSync(path.join(HERE, 'img', p.img + '.jpg')) ? { ...p, m: 'FILL', ct: undefined, fi: undefined } : p); (n.k || []).forEach(visit); };
+  Object.values(screens).forEach(visit);
+}
+
 // broken exports (e.g. a zero-size vector gives "-inf" sizes) are dropped
 for (const [k, s] of Object.entries(svg)) if (/-inf|nan/.test(s)) delete svg[k];
 for (const [, r] of allRoots()) walk(r, n => { if (n.svg && !svg[n.svg]) delete n.svg; });
+
+// Figma rounds an exported drawing's size up to whole pixels (a 1.13 × 9.58 line comes in a 2 × 10 drawing): drawn at
+// that size it keeps its scale; squeezed into the layer's exact box it would shrink
+for (const [, r] of allRoots()) walk(r, n => {
+  const m = n.svg && n.rb && /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg[n.svg]);
+  if (!m) return;
+  const [vw, vh] = [+m[1], +m[2]], up = (v, b) => v - b >= 0 && v - b < 1;
+  if (up(vw, n.rb[2]) && up(vh, n.rb[3])) n.rb = [n.rb[0], n.rb[1], vw, vh];
+});
 
 fs.mkdirSync(path.join(ROOT, 'src/data'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'src/data/design.json'), JSON.stringify({ sets, comps, screens, cons }));
@@ -167,10 +265,13 @@ const man = JSON.parse(fs.readFileSync(path.join(VANILLA, 'data/images.json'), '
 const imgOut = {}, missing = [];
 fs.mkdirSync(path.join(ROOT, 'public/img'), { recursive: true });
 for (const h of images) {
-  const src = man[h] && path.join(VANILLA, man[h]);
+  const own = path.join(HERE, 'img', h + '.jpg');
+  const src = fs.existsSync(own) ? own : man[h] && path.join(VANILLA, man[h]);
   if (!src || !fs.existsSync(src)) { missing.push(h); continue; }
   const file = h + path.extname(src);
   fs.copyFileSync(src, path.join(ROOT, 'public/img', file));
+  // the captured page is only shown as a thumbnail (33 and 49 px wide): shrunk from 1746 px on the fly it turns to specks
+  if (h.startsWith('5753e9e7')) try { execFileSync('sips', ['-Z', '300', path.join(ROOT, 'public/img', file)], { stdio: 'ignore' }); } catch { /* not on a Mac: the full picture */ }
   imgOut[h] = 'img/' + file;
 }
 fs.writeFileSync(path.join(ROOT, 'src/data/images.json'), JSON.stringify(imgOut, null, 1));

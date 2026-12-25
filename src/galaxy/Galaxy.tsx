@@ -3,7 +3,7 @@
 // Its zoom is not animated here: it follows the Figma frames' "zoomInOut" group (642 → 1123 wide), whose
 // size the Smart animate transitions move, so the sky zooms on exactly the prototype's curve and timing.
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import FS from './shader';
 import { stageScale } from '../proto/smart';
@@ -16,6 +16,10 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const TEXTURES = () => ['tex-grain.png', 'tex-dome.png', 'tex-dome-fine.png', 'tex-noise.png', 'tex-stars.jpg'].map(f => `${import.meta.env.BASE_URL}tex/${f}`);
+
+/** Draws the galaxy right now, so its canvas can be copied (a WebGL canvas reads back empty between frames). */
+let repaint: (() => void) | null = null;
+export const repaintGalaxy = () => repaint?.();
 
 export type GalaxyState = { flare: number; today: number };
 
@@ -37,7 +41,8 @@ function Sky({ zoom, state }: { zoom: () => number; state: React.MutableRefObjec
     },
     depthTest: false, depthWrite: false,
   }), [tex]);
-  const gl = useThree(s => s.gl);
+  const gl = useThree(s => s.gl), scene = useThree(s => s.scene), camera = useThree(s => s.camera);
+  useEffect(() => { repaint = () => gl.render(scene, camera); return () => { repaint = null; }; }, [gl, scene, camera]);
   const buf = useRef(new THREE.Vector2());
   const t0 = useRef(performance.now());
   useFrame(() => {
@@ -63,8 +68,9 @@ function Sky({ zoom, state }: { zoom: () => number; state: React.MutableRefObjec
 
 /**
  * zoomEl: returns the frame's "zoomInOut" layer (its width gives the zoom), or null (zoomed out).
+ * shown: false on the screens that aren't the galaxy home: it stays loaded, but isn't drawn.
  */
-export function Galaxy({ zoomEl, state }: { zoomEl: () => HTMLElement | null; state?: React.MutableRefObject<GalaxyState> }) {
+export function Galaxy({ zoomEl, state, shown = true }: { zoomEl: () => HTMLElement | null; shown?: boolean; state?: React.MutableRefObject<GalaxyState> }) {
   const own = useRef<GalaxyState>({ flare: 0, today: 0 });
   const zoom = () => {
     const el = zoomEl();
@@ -72,9 +78,9 @@ export function Galaxy({ zoomEl, state }: { zoomEl: () => HTMLElement | null; st
     return (w - W0) / (W1 - W0);
   };
   return (
-    <div className="galaxy" style={{ position: 'absolute', left: 0, top: 0, width: 393, height: 852, pointerEvents: 'none' }}>
+    <div className="galaxy" style={{ position: 'absolute', left: 0, top: 0, width: 393, height: 852, pointerEvents: 'none', visibility: shown ? undefined : 'hidden' }}>
       {/* offsetSize: the stage is CSS-scaled, the canvas is measured in design px; dpr makes up the scale */}
-      <Canvas gl={{ antialias: false, alpha: false }} resize={{ offsetSize: true }} dpr={Math.min(2, (window.devicePixelRatio || 1) * Math.max(1, stageScale))} frameloop="always" style={{ width: '100%', height: '100%' }}>
+      <Canvas gl={{ antialias: false, alpha: false }} resize={{ offsetSize: true }} dpr={Math.min(2, (window.devicePixelRatio || 1) * Math.max(1, stageScale))} frameloop={shown ? 'always' : 'never'} style={{ width: '100%', height: '100%' }}>
         <Sky zoom={zoom} state={state || own} />
       </Canvas>
     </div>

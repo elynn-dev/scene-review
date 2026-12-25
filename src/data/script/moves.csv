@@ -1,0 +1,15 @@
+id,label,description,icon,speaker,status,notes
+enthusiastic,Enthusiastic,Open energy. Friendly. Easy to build on,Enthusiastic,partner,final,
+neutral,Neutral,Calm. Balanced. Room to explore,Neutral,partner,final,
+hesitant,Hesitant,Careful. Sensitive terrain. Move gently,Hesitant,partner,final,"The first choice list in Figma (screens 412–414) shows ""Uncertain / Mixed"" here, but Branch C tags Jamie's line as ""Hesitant"". Pick one."
+clearAnswer,Clear answer,"Clear facts, straightforward",Clear answer,partner,final,
+openUp,Emotional / Open up,More feelings than facts; needs care,Open up,partner,final,
+uncertainMixed,Uncertain / Mixed,Mixed signals; not fully revealing,Uncertain / Mixed,partner,final,
+personalReflection,Personal reflection,Putting feelings into words,Personal reflection,partner,final,From Figma
+curiousFollowUp,Curious follow-up,Ask to learn more about the topic,Curious follow-up,partner,final,"Figma says ""Ask something to learn more the topic""; reworded to read right and fit the button."
+lightEngagement,Light engagement,Keep the conversation flowing naturally,Light engagement,partner,final,
+relief,Relief,Express feeling reassured,Relief,partner,final,
+explore,Explore,"Ask for clarity, uncover specifics",Explore,you,final,
+mirror,Mirror,"Reflect their words, create space",Mirror,you,final,
+share,Share,"Offer your side, stay honest",Share,you,final,
+redirect,Redirect,Steer toward what’s working,Redirect,you,final,From Figma

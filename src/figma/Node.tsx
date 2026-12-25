@@ -20,7 +20,7 @@ export type FlowApi = {
   act: (r: Reaction, el?: HTMLElement) => void;
   frame: string;
   /** links the flow adds to a layer that has none in Figma (agreed with the designer) */
-  extra?: (layer: string) => Reaction | null;
+  extra?: (layer: string, comp?: string) => Reaction | null;
 };
 export const FlowContext = createContext<FlowApi | null>(null);
 type InstApi = { comp: string; props: Record<string, string>; change: (to: Record<string, string>, t: Reaction[4]) => Promise<void>; parent: InstApi | null };
@@ -82,7 +82,8 @@ function placeStyle(n: FNode, parent: FNode | null, root: boolean): CSSPropertie
 function layoutStyle(n: FNode): CSSProperties {
   if (!n.lm) return {};
   const st: CSSProperties = { display: 'flex', flexDirection: n.lm === 'H' ? 'row' : 'column', boxSizing: 'border-box' };
-  if (n.gap === 'B') st.justifyContent = 'space-between'; else { st.gap = px(n.gap || 0); st.justifyContent = JUST[n.ma || 'M'] || 'flex-start'; }
+  if (n.gap === 'B') st.justifyContent = (n.k || []).filter(c => !c.abs && !c.hid).length === 1 ? 'center' : 'space-between'; // (Figma centres a lone layer)
+  else { st.gap = px(n.gap || 0); st.justifyContent = JUST[n.ma || 'M'] || 'flex-start'; }
   st.alignItems = ALIGN[n.ca || 'M'] || 'flex-start';
   if (n.pad) st.padding = n.pad.map(px).join(' ');
   if (n.wrap) { st.flexWrap = 'wrap'; st.rowGap = px(n.cgap || 0); }
@@ -96,7 +97,7 @@ function segStyle(g: Seg): CSSProperties {
   const italic = /Italic/.test(g.fw);
   const st: CSSProperties = {
     fontFamily: FAMILY[g.ff] || `"${g.ff}"`,
-    fontWeight: WEIGHT[g.fw.replace(/\s*Italic/, '') || 'Regular'] || 400,
+    fontWeight: WEIGHT[g.fw.replace(/Italic|\s/g, '') || 'Regular'] || 400,
     fontStyle: italic ? 'italic' : 'normal',
     fontSize: px(g.fz),
     lineHeight: g.lh === 'A' ? 'normal' : typeof g.lh === 'string' ? g.lh : px(g.lh),
@@ -110,12 +111,13 @@ function segStyle(g: Seg): CSSProperties {
   return st;
 }
 
-/** The text block's own line (its tallest run's font and line height): without it the browser's default line
- *  height for the block's font sets a taller line than Figma's (a 15px label line drawn 18.5px tall). */
+/** The text block's own line (its shortest run's font and line height): without it the browser's default line
+ *  height for the block's font sets a taller line than Figma's (a 15px label line drawn 18.5px tall). Taller
+ *  runs make only the lines they are on taller. */
 function lineOf(segs: Seg[]): CSSProperties {
   if (!segs.length) return {};
   const num = (g: Seg) => typeof g.lh === 'number' ? g.lh : typeof g.lh === 'string' && g.lh.endsWith('%') ? parseFloat(g.lh) / 100 * g.fz : g.fz * 1.2;
-  const g = segs.reduce((a, b) => (num(b) > num(a) ? b : a));
+  const g = segs.reduce((a, b) => (num(b) < num(a) ? b : a));
   const st = segStyle(g);
   return { fontFamily: st.fontFamily, fontSize: st.fontSize, fontWeight: st.fontWeight, fontStyle: st.fontStyle, lineHeight: st.lineHeight };
 }
@@ -149,6 +151,9 @@ function useReactions(n: FNode, el: React.RefObject<FigEl | null>, inst: InstApi
   const click = rx.find(r => r[0] === 'ON_CLICK' && isChange(r));
   type Back = { t: InstApi; props: Record<string, string>; tr: Reaction[4] } | null;
   const back = useRef<Back>(null), pressBack = useRef<Back>(null);
+  // a new frame sets its components' states itself: what was hovered before it is forgotten
+  const inFrame = useRef(flow?.frame);
+  if (inFrame.current !== flow?.frame) { inFrame.current = flow?.frame; back.current = pressBack.current = null; }
   const whileOn = (r: Reaction, ref: React.MutableRefObject<Back>) => () => {
     const t = targetOf((r[3] as { set: string }).set); if (!t) return;
     ref.current = { t, props: { ...t.props }, tr: r[4] };
@@ -162,12 +167,15 @@ function useReactions(n: FNode, el: React.RefObject<FigEl | null>, inst: InstApi
   if (press) handlers.onPointerDown = whileOn(press, pressBack);
   if (press || pressBack.current) { handlers.onPointerUp = whileOff(pressBack); handlers.onPointerLeave = whileOff(pressBack); }
   const links = rx.filter(r => isLink(r) && r[3]);
-  const clickLink = links.find(r => r[0] === 'ON_CLICK') || (!click && n.n ? flow?.extra?.(n.n) || undefined : undefined);
+  const clickLink = links.find(r => r[0] === 'ON_CLICK') || (!click && n.n ? flow?.extra?.(n.n, n.comp) || undefined : undefined);
   if (click || clickLink) handlers.onClick = (e) => {
     e.stopPropagation();
     if (clickLink) { flow?.act(clickLink, el.current || undefined); return; }
     if (click) { const t = targetOf((click[3] as { set: string }).set); t?.change((click[3] as { props: Record<string, string> }).props, click[4]); }
   };
+  // a link that plays as soon as the layer is pressed (a word on the page)
+  const pressLink = links.find(r => r[0] === 'ON_PRESS');
+  if (pressLink) { const own = handlers.onPointerDown; handlers.onPointerDown = (e) => { own?.(e); flow?.act(pressLink, el.current || undefined); }; }
   const dragLink = isFrame ? undefined : links.find(r => r[0] === 'ON_DRAG'); // a frame's drag: the flow follows the finger
   if (dragLink) {
     let start: [number, number] | null = null;
@@ -175,7 +183,7 @@ function useReactions(n: FNode, el: React.RefObject<FigEl | null>, inst: InstApi
     handlers.onPointerMove = (e) => { const p = e as React.PointerEvent; if (start && Math.hypot(p.clientX - start[0], p.clientY - start[1]) > 12) { start = null; flow?.act(dragLink, el.current || undefined); } };
     handlers.onPointerUp = () => { start = null; };
   }
-  return { handlers, interactive: !!(click || clickLink || hover || press) };
+  return { handlers, interactive: !!(click || clickLink || hover || press || pressLink) };
 }
 
 // ---------- layers ----------
@@ -224,7 +232,11 @@ function Shape({ n, parent, root, underlay, style, elRef, base }: LayerProps) {
   if (mirror) st.transform = mirror;
   if (n.hid) st.display = 'none';
   if (n.op !== undefined && n.op < 1) st.opacity = n.op;
-  if (n.bl) st.mixBlendMode = blendCss(n.bl) as CSSProperties['mixBlendMode'];
+  // the branching icons are white drawings on black, blended with Screen in Figma. Inside a blurred, see-through card
+  // the browser has no backdrop to blend with (a dark square shows), so the black is made transparent instead: for
+  // grey pictures that is the same as Screen
+  if (n.bl === 'SCREEN' && n.n?.startsWith('branchingIcon')) st.filter = 'url(#black-to-clear)';
+  else if (n.bl) st.mixBlendMode = blendCss(n.bl) as CSSProperties['mixBlendMode'];
   // rotated layer: its box is its page-axis bounds. Drawn in its own axes inside the box when it is a leaf or
   // an instance drawn from its component (local); a rotated layer exported with its contents keeps the box
   // unrotated (its contents carry their own rotation and page-axis boxes).
@@ -271,7 +283,7 @@ function Shape({ n, parent, root, underlay, style, elRef, base }: LayerProps) {
     return (
       <div {...common} className="f f-text" style={{ ...st, ...box }}>
         <div className="f-tx" style={{ ...lineOf(segs), ...(n.tr ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } : {}) }}>
-          {segs.length <= 1 ? <span style={segStyle(segs[0] || ({} as Seg))}>{n.c}</span> : segs.map((g, i) => <span key={i} style={segStyle(g)}>{g.c}</span>)}
+          {segs.length <= 1 ? <span style={segs[0] && segStyle(segs[0])}>{n.c}</span> : segs.map((g, i) => <span key={i} style={segStyle(g)}>{g.c}</span>)}
         </div>
       </div>
     );
@@ -325,15 +337,24 @@ function Shape({ n, parent, root, underlay, style, elRef, base }: LayerProps) {
     kids.push(<div key="mask" className="f-mask" style={ms}>{maskedKids}</div>);
   }
 
+  // a frame taller than the phone scrolls; its last `fix` layers stay put, over the scrolling ones
+  if (root && n.scrollH) {
+    const cut = kids.length - (n.fix || 0);
+    kids.splice(0, cut, <div key="scroll" className="f-scroll"><div style={{ position: 'relative', height: px(n.scrollH), overflow: 'clip' }}>{kids.slice(0, cut)}</div></div>);
+  }
+
+  // a layer that clips its contents doesn't clip its own outside stroke: the contents get a clipping box of their own
+  const clipIn = !!n.clip && !!n.st && n.sa !== 'I' && !rot && !root;
+  const layers = <FlipContext.Provider value={kidsFlip}>{kids}</FlipContext.Provider>;
   const body = (
     <>
       {fillEls}
       {underlay}
-      <FlipContext.Provider value={kidsFlip}>{kids}</FlipContext.Provider>
+      {clipIn ? <div className="f-clip" style={{ ...layoutStyle(n), borderRadius: r }}>{layers}</div> : layers}
       {strokeEl}
     </>
   );
-  const own: CSSProperties = { borderRadius: r, boxShadow: fx.boxShadow, filter: fx.filter, backdropFilter: fx.backdrop, WebkitBackdropFilter: fx.backdrop, ...layoutStyle(n) };
+  const own: CSSProperties = { borderRadius: r, boxShadow: fx.boxShadow, filter: fx.filter || st.filter, backdropFilter: fx.backdrop, WebkitBackdropFilter: fx.backdrop, ...(clipIn ? { overflow: 'visible' } : layoutStyle(n)) };
   if (n.hid) own.display = 'none'; // hidden in Figma: not drawn and not in its auto layout
   if (rot) return <div {...common} className="f" style={st}><div className="f-rot" style={{ ...inner, ...own, overflow: n.clip ? 'clip' : undefined }}>{body}</div></div>;
   return <div {...common} className="f" style={{ ...st, ...own }}>{body}</div>;

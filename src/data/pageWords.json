@@ -1,0 +1,141 @@
+{
+ "words": [
+  [
+   "autopen",
+   51.7,
+   322.5,
+   68.6,
+   22.2
+  ],
+  [
+   "mechanical",
+   167.5,
+   348.3,
+   89.0,
+   17.8
+  ],
+  [
+   "ambivalence",
+   211.2,
+   394.6,
+   98.8,
+   21.4
+  ],
+  [
+   "autopens",
+   51.7,
+   416.0,
+   71.5,
+   23.1
+  ],
+  [
+   "proclamations",
+   262.1,
+   416.0,
+   110.0,
+   23.1
+  ],
+  [
+   "administration",
+   48.1,
+   467.5,
+   123.9,
+   18.1
+  ],
+  [
+   "autopens",
+   48.1,
+   536.3,
+   74.0,
+   22.1
+  ],
+  [
+   "autopen",
+   135.5,
+   558.4,
+   64.1,
+   21.4
+  ],
+  [
+   "sequestered",
+   261.0,
+   558.4,
+   90.8,
+   21.4
+  ],
+  [
+   "verisimilitude",
+   139.0,
+   677.7,
+   106.8,
+   21.4
+  ],
+  [
+   "Autopen",
+   180.0,
+   702.6,
+   64.6,
+   17.8
+  ],
+  [
+   "rudimentary",
+   299.3,
+   369.7,
+   93.7,
+   21.4
+  ],
+  [
+   "provoked",
+   138.5,
+   394.6,
+   69.0,
+   21.4
+  ]
+ ],
+ "dict": {
+  "autopen": [
+   "Autopen",
+   "n. a machine that reproduces a person’s handwritten signature automatically"
+  ],
+  "mechanical": [
+   "Mechanical",
+   "adj. operated by a machine or machinery; done without thought, as if by a machine"
+  ],
+  "ambivalence": [
+   "Ambivalence",
+   "n. the state of having mixed or contradictory feelings about something or someone"
+  ],
+  "autopens": [
+   "Autopen",
+   "n. a machine that reproduces a person’s handwritten signature automatically"
+  ],
+  "proclamations": [
+   "Proclamation",
+   "n. a public or official announcement, especially one dealing with a matter of great importance"
+  ],
+  "administration": [
+   "Administration",
+   "n. the government in power, especially a president’s term of office"
+  ],
+  "sequestered": [
+   "Sequestered",
+   "adj. kept apart or hidden away from others"
+  ],
+  "verisimilitude": [
+   "Verisimilitude",
+   "n. the appearance of being true or real"
+  ],
+  "Autopen": [
+   "Autopen",
+   "n. a machine that reproduces a person’s handwritten signature automatically"
+  ],
+  "rudimentary": [
+   "Rudimentary",
+   "adj. involving or limited to basic principles; in an early stage of development"
+  ],
+  "provoked": [
+   "Provoke",
+   "v. to cause a reaction or feeling, especially a sudden one"
+  ]
+ }
+}

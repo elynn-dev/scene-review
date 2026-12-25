@@ -5,7 +5,7 @@ import images from '../data/images.json';
 export type Paint = {
   c?: string; v?: string;                         // solid colour (+ variable name)
   g?: 'linear' | 'radial' | 'angular' | 'diamond'; t?: number[][]; s?: [string, number][]; // gradient
-  img?: string; m?: string; o?: number; ct?: number[][]; fi?: Record<string, number>;     // image
+  img?: string; m?: string; o?: number; ts?: number; ct?: number[][]; fi?: Record<string, number>;     // image
   b?: string;                                     // blend mode
 };
 // [type, duration s, easing, direction, matchLayers, spring [mass, stiffness, damping], bezier [x1,y1,x2,y2]]
@@ -28,6 +28,9 @@ export type FNode = {
   local?: 1; // rotated instance drawn from its component: its layers are in its own axes
   sk?: number; // Figma scale factor of an instance (Scale tool): its component scaled, effects and strokes included
   flip?: 'H' | 'V'; // mirrored relative to its parent
+  fix?: number; // frame: how many of its last layers stay put while it scrolls
+  ov?: [string, { type: string; color?: { r: number; g: number; b: number; a: number } } | null, string]; // frame used as an overlay
+  scrollH?: number; // frame taller than the phone: its full height
   k?: FNode[];
 };
 type SetData = { id: string; defs: Record<string, string[] | string>; v: FNode[] };
@@ -90,6 +93,8 @@ export function fit(m: FNode, comp: string, W: number, H: number): FNode {
       const [x, w] = one(cc[0], c.x, c.w, pdw, psx), [y, h] = one(cc[1], c.y, c.h, pdh, psy);
       const out: FNode = { ...c, x, y, w, h };
       if (c.rot) { out.lw = (c.lw || c.w) * (w / (c.w || 1)); out.lh = (c.lh || c.h) * (h / (c.h || 1)); }
+      // a drawing's bounds follow its size (what sticks out, its stroke, stays)
+      if (c.svg && c.rb) out.rb = [c.rb[0], c.rb[1], c.rb[2] + w - c.w, c.rb[3] + h - c.h];
       if (c.k && c.t !== 'INSTANCE') out.k = kids(c, p, w - c.w, h - c.h, w / (c.w || 1), h / (c.h || 1));
       return out;
     });
@@ -138,9 +143,17 @@ function overridesOf(n: FNode, base: FNode, path = '', out: Overrides = new Map(
     // compare with what that reference draws
     if (b.ref && !c.ref && b.comp) { const mb = main(b.comp, b.props); if (mb) b = { ...mb, n: b.n, hid: b.hid, x: b.x, y: b.y, w: b.w, h: b.h }; }
     const p = `${path}/${c.n}#${i}`, o: Partial<FNode> = {};
+    // links the frame puts on a layer inside the instance (the nav's Practice) stay through its hover / pressed states
+    const links = (c.rx || []).filter(r => r[2] !== 'CHANGE_TO' && !(b.rx || []).some(x => JSON.stringify(x) === JSON.stringify(r)));
+    if (links.length) (o as Record<string, unknown>).__links = links;
+    // a nested instance set to another variant here (a choice's own icon): it stays that one through the states
+    if (c.t === 'INSTANCE' && c.comp && c.comp === b.comp) {
+      const set = Object.entries(c.props || {}).filter(([k, v]) => b.props?.[k] !== v);
+      if (set.length) (o as Record<string, unknown>).__swap = { to: c, set: Object.fromEntries(set), was: b.props || {} };
+    }
     // a nested instance exported as a plain reference (no overrides) has no layer data to compare: only its
     // visibility can differ
-    if (c.ref) { if (!!c.hid !== !!b.hid) out.set(p, { hid: c.hid }); continue; }
+    if (c.ref) { if (!!c.hid !== !!b.hid) o.hid = c.hid; if (Object.keys(o).length) out.set(p, o); continue; }
     if (c.t === 'TEXT' && c.c !== b.c) { o.c = c.c; if (c.seg?.length !== b.seg?.length) o.seg = c.seg; }
     if (!!c.hid !== !!b.hid) o.hid = c.hid;
     Object.assign(o, layoutOverrides(c, b));
@@ -152,7 +165,7 @@ function overridesOf(n: FNode, base: FNode, path = '', out: Overrides = new Map(
     if (c.t === 'TEXT' && JSON.stringify(tf(c)) !== JSON.stringify(tf(b))) (paints as Record<string, unknown>).__textFill = tf(c);
     if (Object.keys(paints).length) (o as Record<string, unknown>).__paint = { val: paints, base: Object.fromEntries(Object.keys(paints).map(k => [k, k === '__textFill' ? tf(b) : (b as Record<string, unknown>)[k]])) };
     if (Object.keys(o).length) out.set(p, o);
-    if (c.k && b.k) overridesOf(c, b, p, out);
+    if (c.k && b.k && !('__swap' in o)) overridesOf(c, b, p, out); // (another variant has other layers)
   }
   return out;
 }
@@ -170,9 +183,17 @@ function withOverrides(n: FNode, ov: Overrides, path = ''): FNode {
   return { ...n, k: n.k.map(c => {
     const i = seen[c.n || ''] = (seen[c.n || ''] || 0) + 1;
     const p = `${path}/${c.n}#${i}`, ov0 = ov.get(p);
-    const { __paint: pt, ...o0 } = (ov0 || {}) as Partial<FNode> & { __paint?: { val: Record<string, unknown>; base: Record<string, unknown> } };
+    const { __paint: pt, __links: links, __swap: swap, ...o0 } = (ov0 || {}) as Partial<FNode> & { __links?: Reaction[]; __swap?: { to: FNode; set: Record<string, string>; was: Record<string, string> }; __paint?: { val: Record<string, unknown>; base: Record<string, unknown> } };
     const o = ov0 ? o0 as Partial<FNode> : undefined;
     let r: FNode = o ? { ...c, ...o } : c;
+    if (links) r = { ...r, rx: [...links, ...(r.rx || [])] };
+    // (Figma's rule, as for paints: only where the new state doesn't set that property itself)
+    if (swap && c.comp === swap.to.comp) {
+      const set = Object.fromEntries(Object.entries(swap.set).filter(([k]) => c.props?.[k] === swap.was[k]));
+      const props = { ...c.props, ...set }, same = Object.entries(props).every(([k, v]) => swap.to.props?.[k] === v);
+      const k = same && !swap.to.ref ? swap.to.k : main(c.comp!, props)?.k;
+      if (Object.keys(set).length && k) { const { ref: _r, ...rest } = r; r = { ...rest, props, k } as FNode; }
+    }
     if (pt) for (const [k, v] of Object.entries(pt.val)) {
       if (k === '__textFill') {
         const fills = v as FNode['seg'] extends (infer G)[] | undefined ? G extends { fl?: infer F } ? F[] : never : never;
