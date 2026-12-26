@@ -282,7 +282,7 @@ function Shape({ n, parent, root, underlay, style, elRef, base }: LayerProps) {
     if (n.hid) box.display = 'none';
     return (
       <div {...common} className="f f-text" style={{ ...st, ...box }}>
-        <div className="f-tx" style={{ ...lineOf(segs), ...(n.tr ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } : {}) }}>
+        <div className="f-tx" style={{ ...lineOf(segs), ...(n.tr ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } : {}), ...(n.clamp ? { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: n.clamp, overflow: 'hidden' } : {}) }}>
           {segs.length <= 1 ? <span style={segs[0] && segStyle(segs[0])}>{n.c}</span> : segs.map((g, i) => <span key={i} style={segStyle(g)}>{g.c}</span>)}
         </div>
       </div>

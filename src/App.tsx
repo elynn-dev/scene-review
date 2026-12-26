@@ -10,6 +10,7 @@ import { branchLink, branchPatch, branchRoute } from './screens/branch';
 import { chatLink, chatMotion, chatPatch } from './screens/chat';
 import { lit, saveLink, savePatch, saveRoute } from './screens/save';
 import { practiceLink, practicePatch, practiceRoute } from './screens/use';
+import { rememberList, wordsLink, wordsPatch, wordsRoute } from './screens/words';
 
 // ?frame=review-4 starts there (for checking a frame directly)
 const startFrame = (() => { const f = new URLSearchParams(location.search).get('frame'); return f && SCREENS[f] ? f : 'lockScreen'; })();
@@ -27,10 +28,10 @@ const FLOWS: { name: string; frame: string; built: boolean; note?: string }[] = 
 const flatSky = (frame: string) => /^(practiceHome|savingWord-(1|12|13|14|15))$/.test(frame);
 const isHome = (frame: string) => flatSky(frame) || !!SCREENS[frame]?.k?.some(c => c.n === 'zoomInOut');
 const liveSky = (frame: string, f: FNode): FNode => flatSky(frame) ? { ...f, k: f.k!.filter(c => c.n !== 'background') } : f;
-const links = (frame: string, layer: string, comp?: string) => homeLink(frame, layer) || reportLink(frame, layer) || tabLink(frame, layer) || saveLink(frame, layer) || practiceLink(frame, layer) || branchLink(frame, layer) || chatLink(frame, layer, branchLink(frame, 'close')) || navLink(frame, layer, comp);
+const links = (frame: string, layer: string, comp?: string) => wordsLink(frame, layer) || homeLink(frame, layer) || reportLink(frame, layer) || tabLink(frame, layer) || saveLink(frame, layer) || practiceLink(frame, layer) || branchLink(frame, layer) || chatLink(frame, layer, branchLink(frame, 'close')) || navLink(frame, layer, comp);
 const always = (frame: string, layer: string) => /^chatSetup-/.test(frame) && (layer === 'back' || layer === 'close');
-const patch = (frame: string, f: FNode) => reportPatch(frame, savePatch(frame, chatPatch(frame, branchPatch(frame, practicePatch(frame, liveSky(frame, f))))));
-const route = (frame: string, layer: string, r: Reaction) => navRoute(frame, layer, branchRoute(frame, practiceRoute(frame, layer, saveRoute(frame, layer, r))));
+const patch = (frame: string, f: FNode) => rememberList(frame, wordsPatch(frame, reportPatch(frame, savePatch(frame, chatPatch(frame, branchPatch(frame, practicePatch(frame, liveSky(frame, f))))))));
+const route = (frame: string, layer: string, r: Reaction) => navRoute(frame, layer, branchRoute(frame, practiceRoute(frame, layer, saveRoute(frame, layer, wordsRoute(frame, layer, r)))));
 
 function useStageScale() {
   const [s, setS] = useState(1);

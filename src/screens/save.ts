@@ -43,9 +43,16 @@ const plus = (n: FNode): FNode | null => {
   const q = n.w / main.w;
   return { ...n, ref: undefined, clip: 1, k: main.k.map(c => ({ ...c, x: c.x * q, y: c.y * q, w: c.w * q, h: c.h * q, lh: c.lh && c.lh * q, rb: c.w ? [0, -0.5, c.w * q, 1] : [-0.5, 0, 1, c.h * q] })) };
 };
-let ruler: CanvasRenderingContext2D | null = null;
-/** how wide a library card's term is (Oswald 16, letter spacing 2%) */
-const termW = (s: string) => { ruler ||= document.createElement('canvas').getContext('2d'); if (!ruler) return 0; ruler.font = '400 16px Oswald'; return ruler.measureText(s).width + s.length * 0.32; };
+
+/** the library's list with the words saved in this visit on its cards; `card` picks the card a word is written on */
+export function savedCards(n: FNode, card: (term: string) => FNode): FNode {
+  const list = (saved.length ? saved : [DESIGN]).slice(0, 3), gap = +(n.gap || 0), h = n.k![0].h;
+  return { ...n, h: list.length * h + (list.length - 1) * gap, k: list.map((w, i) => {
+    const [term, def] = DICT[w[0]];
+    // (the card's two texts, by their names in the file)
+    return { ...edit(card(term), c => c.n === 'Provoke' ? say(c, term) : c.n?.startsWith('to cause a reaction') ? say(c, def.replace(/^[a-z]+\.\s+/, '')) : null), y: i * (h + gap) };
+  }) };
+}
 
 export function savePatch(frame: string, f0: FNode): FNode {
   let f = f0;
@@ -71,15 +78,7 @@ export function savePatch(frame: string, f0: FNode): FNode {
   }
   // the same words "added to Books" on both frames: one layer name, so they stay put while the sky lights up
   if (s === 12) return { ...f, k: f.k!.map(c => c.n === 'guideMessage' ? { ...c, n: 'guideMessage-1' } : c) };
-  if (s === 16 && saved.length) return edit(f, n => {
-    if (n.n !== 'column') return null;
-    const card = n.k![0], gap = +(n.gap || 0), list = saved.slice(0, 3);
-    return { ...n, h: list.length * card.h + (list.length - 1) * gap, k: list.map((w, i) => {
-      const [term, def] = DICT[w[0]];
-      const push = Math.max(0, termW(term) + 14 - 82); // a long word moves its meaning over (82 in the file)
-      return { ...edit(card, c => c.c === 'Provoke' ? say(c, term) : c.c?.startsWith('to cause a reaction') ? { ...say(c, def.replace(/^[a-z]+\.\s+/, '')), x: c.x + push, w: c.w - push } : null), y: i * (card.h + gap) };
-    }) };
-  });
+  if (s === 16 && saved.length) return edit(f, n => n.n === 'column' ? savedCards(n, () => n.k![0]) : null);
   if (s === 17 && saved.length > 1) {
     let first = true; // the first list is Books
     return edit(f, n => { if (n.n !== 'verticalCard' || !first) return null; first = false; return edit(n, c => c.c === '1' ? say(c, String(saved.length)) : null); });

@@ -235,6 +235,67 @@ for (const [name, x, y] of [['doubleCircle', -0.52, -0.52], ['lineGraph', -0.56,
   }
 }
 
+// Headers: the back button is the arrowLeft component (the file's header component was changed from the chevron to it;
+// frames exported before that still carry the chevron). The chevron stays in links like "‹ Books".
+{
+  const visit = (n, inHeader) => {
+    if (inHeader && n.n === 'back' && n.comp === 'chevronLeft') { n.comp = 'arrowLeft'; n.ref = 1; delete n.k; delete n.svg; delete n.clip; }
+    (n.k || []).forEach(c => visit(c, inHeader || n.comp === 'overlayHeader'));
+  };
+  if (comps.arrowLeft) { for (const f of Object.values(screens)) visit(f, false); if (comps.overlayHeader) visit(comps.overlayHeader, true); }
+}
+
+// The round arrow buttons (word cards): in the file ← is drawn with a 1.84 px line and → with 1 px. Both are the
+// button's own → here (10 px, 1 px line), mirrored for ← (asked for by the designer). Being the same layer as in the
+// button's states, ← also stays when the button is hovered.
+{
+  const own = sets.button48px?.v.find(v => v.props.state === 'default')?.k.find(c => c.n === 'arrowRight');
+  const right = own?.k[0].svg;
+  if (right && svg[right]) {
+    const left = right + '-left';
+    svg[left] = svg[right].replace(/<path /, '<path transform="matrix(-1 0 0 1 11 0)" ');
+    for (const v of sets.button48px.v) for (const c of v.k) if (c.n === 'arrowRight' && c.k?.[0].svg === right) c.k[0].rb = [-0.5, -0.5, 11, 11];
+    const visit = n => {
+      if (n.comp === 'button48px') n.k = n.k?.map(c => c.comp !== 'arrowLight' ? c
+        : { ...JSON.parse(JSON.stringify(own)), hid: c.hid, x: c.x, y: c.y, k: [{ ...own.k[0], svg: left, rb: [-0.5, -0.5, 11, 11] }] });
+      (n.k || []).forEach(visit);
+    };
+    Object.values(screens).forEach(visit);
+    for (const s of Object.values(sets)) s.v.forEach(visit);
+  }
+}
+
+// The review star (asked for by the designer: softer). In the file it swaps between two pictures and its light jumps;
+// here it stays one picture that breathes between the two's brightness (src/app.css), so its swap links go. The light
+// on its ring goes round at one even speed instead of stopping at each of its four places.
+{
+  const visit = n => {
+    if (n.rx) {
+      n.rx = n.rx.filter(r => !(r[0] === 'AFTER_TIMEOUT' && r[3]?.set === 'reviewSparkle'))
+        .map(r => r[0] === 'AFTER_TIMEOUT' && r[3]?.set === 'panel' && r[3].props?.state === 'sparkle' ? [r[0], 0, r[2], r[3], ['SMART_ANIMATE', 1.2, 'LINEAR', null, false, null, null]] : r);
+      if (!n.rx.length) delete n.rx;
+    }
+    (n.k || []).forEach(visit);
+  };
+  Object.values(screens).forEach(visit); Object.values(comps).forEach(visit);
+  for (const x of Object.values(sets)) x.v.forEach(visit);
+}
+
+// The library's word card (asked for by the designer: long words ran into their meaning). Word and meaning are placed by
+// hand in the file: here they are an auto layout row (src/screens/words.ts sets its gap), the meaning two lines at most.
+// Its hover and action states call the text group by another name than the resting one: with one name the card keeps
+// its own word through them.
+{
+  const row = n => {
+    if (n.n === 'textContainer' && n.k?.length === 2 && n.k.every(c => c.t === 'TEXT') && n.k[1].x === 82)
+      Object.assign(n, { lm: 'H', gap: 82 - n.k[0].w, ma: 'M', ca: 'M', k: [{ ...n.k[0], sh: 'H', sv: 'H' }, { ...n.k[1], sh: 'L', sv: 'H', clamp: 2 }] });
+    (n.k || []).forEach(row);
+  };
+  const visit = n => { if (n.comp === 'horizontalCard' && n.props?.use === 'card') row(n); else (n.k || []).forEach(visit); };
+  Object.values(screens).forEach(visit);
+  for (const v of sets.horizontalCard?.v || []) if (v.props.use === 'card') { row(v); for (const c of v.k) if (c.n === 'textGroup') c.n = 'container'; }
+}
+
 // pictures in figma/img are small copies of the layer as Figma draws it (the report's blurred background): already
 // cropped and coloured
 {

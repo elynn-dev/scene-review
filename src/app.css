@@ -42,6 +42,7 @@ img { display: block; }
 
 /* a fade drawn over a list: taps go to the rows under it */
 [data-layer="gradation"]:not([data-link]) { pointer-events: none; }
+[data-layer="listViewContainer"] ~ [data-layer="rectangle"]:not([data-link]) { pointer-events: none; }
 
 /* the practice header's 16px back arrow: a finger-sized tap area (nothing drawn) */
 [data-layer="keyboardArrowDown"][data-link]::after { content: ""; position: absolute; inset: -14px; }
@@ -63,3 +64,10 @@ img { display: block; }
 
 /* the set-up's back and close: finger-sized tap areas (nothing drawn) */
 [data-layer="header"] > :is([data-layer="back"], [data-layer="close"])[data-link]::after { content: ""; position: absolute; inset: -10px; }
+
+/* the review star breathes: slowly and evenly between the brightness of the file's two pictures of it */
+@keyframes star-breath { from { opacity: 1; } to { opacity: .6; } }
+@keyframes glow-breath { from { opacity: .37; } to { opacity: .16; } }
+[data-inst="reviewSparkle"] [data-layer="star"] { animation: star-breath 2.4s ease-in-out infinite alternate; }
+[data-inst="reviewSparkle"] [data-layer="container-1"]:has(~ [data-layer="star"]) { animation: glow-breath 2.4s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { [data-inst="reviewSparkle"] :is([data-layer="star"], [data-layer="container-1"]) { animation: none !important; } }

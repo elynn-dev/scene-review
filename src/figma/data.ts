@@ -22,7 +22,7 @@ export type FNode = {
   comp?: string; props?: Record<string, string>; ref?: 1; stub?: 1;
   f?: Paint[]; st?: Paint[]; sw?: number | number[]; sa?: string; dash?: number[];
   r?: number | number[]; fx?: (string | number)[][]; clip?: 1;
-  c?: string; al?: string; va?: string; ar?: string; tr?: number; seg?: Seg[];
+  c?: string; al?: string; va?: string; ar?: string; tr?: number; /** at most this many lines, then … */ clamp?: number; seg?: Seg[];
   lm?: 'H' | 'V'; gap?: number | 'B'; pad?: number[]; ma?: string; ca?: string; wrap?: 1; cgap?: number;
   svg?: string; rb?: number[]; mask?: string;
   local?: 1; // rotated instance drawn from its component: its layers are in its own axes
@@ -170,7 +170,7 @@ function overridesOf(n: FNode, base: FNode, path = '', out: Overrides = new Map(
   return out;
 }
 // layout overrides an instance keeps through its variants (paints change with the variant, e.g. a light loop)
-const LAYOUT_KEYS = ['pad', 'gap', 'r', 'sw'] as const;
+const LAYOUT_KEYS = ['pad', 'gap', 'ma', 'ca', 'r', 'sw'] as const;
 const PAINT_KEYS = ['f', 'st', 'op', 'fx', 'svg'] as const;
 function layoutOverrides(c: FNode, b: FNode): Partial<FNode> {
   const o: Partial<FNode> = {};

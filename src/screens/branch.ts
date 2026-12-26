@@ -5,6 +5,7 @@
 // A line with nothing after it ends the scene (scene-25). Longer scripts need no change here.
 import type { FNode, Reaction, Transition } from '../figma/data';
 import { resolveInstance, SCREENS } from '../figma/data';
+import { closeRight } from './home';
 import script from '../data/script/friendly-bonding.csv?raw';
 import moveTable from '../data/script/moves.csv?raw';
 
@@ -291,6 +292,6 @@ export function branchPatch(frame: string, f: FNode): FNode {
         : n.n === 'dialogue' && more ? { ...n, h: n.h + more }
           : frame === 'scene-3' && heard.test(n.n || '') && n.rx?.length ? onTap(n, tap(said(heard.exec(n.n!)![1].toLowerCase()), SMART)) : n);
   }
-  if (frame === 'sceneSummary') return summary(f);
+  if (frame === 'sceneSummary') return summary({ ...f, k: f.k!.map(c => c.n === 'overlayHeader' ? closeRight(c) : c) }); // × right, as everywhere
   return f;
 }

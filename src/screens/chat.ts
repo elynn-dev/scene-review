@@ -1,7 +1,7 @@
 // The practice set-up and the conversation as a chat (asked for by the designer, not in the Figma file): everything said
 // and every choice comes in from a little lower, one after the other. The set-up's header has back (left) and close (right).
 import type { FNode, Reaction, Transition } from '../figma/data';
-import { COMPS, SCREENS, scaleTree } from '../figma/data';
+import { SCREENS } from '../figma/data';
 
 const isScene = (frame: string) => /^scene(-\d+$|\/)/.test(frame);
 const isSetup = (frame: string) => /^chatSetup-/.test(frame);
@@ -31,6 +31,7 @@ export function chatMotion(root: HTMLElement | null, frame: string) {
   const from = before;
   before = frame;
   if (root && isScene(frame)) return sceneMotion(root, frame);
+  if (root && /^wordPractice-/.test(frame)) return practiceMotion(root, frame, from);
   if (!root || !isSetup(frame)) { said = new Set(); last = 0; return; }
   const back = step(frame) < last;
   last = step(frame);
@@ -79,6 +80,20 @@ function sceneMotion(root: HTMLElement, frame: string) {
   said = now;
 }
 
+/** "Use it": the same for its conversation. Its frames hold every card from the start, unseen (0%) until it is said. */
+function practiceMotion(root: HTMLElement, frame: string, from: string) {
+  const find = (n: FNode): FNode | undefined => n.n === 'dialogue' && n.t === 'FRAME' ? n : n.k?.map(find).find(Boolean);
+  const cards = (find(SCREENS[frame])?.k || []).filter(c => c.op !== 0 && !c.hid).map(c => c.n!);
+  // older cards leave and the rest move up: the new one comes once its place is free
+  const makesRoom = [...said].some(n => !cards.includes(n));
+  // (coming back from the feedback, which slides away over it, the conversation is simply there)
+  if (from !== 'wordFeedback') for (const name of cards) if (!said.has(name)) {
+    const el = [...root.querySelectorAll<HTMLElement>(`[data-layer="dialogue"] > [data-layer="${name}"]`)].find(isHere);
+    if (el) enter(el, RISE, makesRoom ? 240 : 80);
+  }
+  said = new Set(cards);
+}
+
 // ---------- header ----------
 /** the question each step goes back to */
 const BACK: Record<number, string> = {
@@ -92,8 +107,8 @@ const SMART: Transition = ['SMART_ANIMATE', 0.3, 'EASE_OUT', null, false, null, 
  *  designer). The situation's question needs a little more: its options are still coming in one after the other. */
 const stay = (frame: string) => frame === 'chatSetup-11@8032:11723' ? 0.7 : 0.45;
 
-// the ← of the message cards (arrowLight), as big as the ×
-const arrow = (x: number, y: number): FNode => ({ n: 'back', t: 'FRAME', x, y, w: 24, h: 24, sh: 'F', sv: 'F', k: [{ ...scaleTree(COMPS.arrowLight.k![0], 1.8), x: 6, y: 6 }] });
+// the ← of every header (arrowLeft)
+const arrow = (x: number, y: number): FNode => ({ n: 'back', t: 'INSTANCE', comp: 'arrowLeft', ref: 1, x, y, w: 24, h: 24, sh: 'F', sv: 'F' });
 /** the scene from "Start a conversation" on: its header gets the same ← (asked for by the designer), level with "End
  *  scene", in the place where the file keeps a hidden one */
 const withBack = (n: FNode): FNode => n.n === 'left' ? { ...n, k: n.k?.map(c => c.n === 'back' ? arrow(0, 0) : c) } : n.k ? { ...n, k: n.k.map(withBack) } : n;
@@ -107,11 +122,13 @@ export function chatPatch(frame: string, f: FNode): FNode {
     f = { ...f, k: f.k!.map(c => c.n !== 'chatLog' ? c : { ...c, k: c.k!.map(x => x.n === 'headings' ? { ...asRead, op: x.op } : x) }) };
   }
   const back = arrow(24, 56);
+  // the set-up's × is another, heavier drawing in the file: the one of every other header here
+  const cross: FNode = { n: 'close', t: 'INSTANCE', comp: 'close', ref: 1, x: 0, y: 0, w: 24, h: 24, sh: 'F', sv: 'F' };
   // the answer box: one line or three. Under another name the tall one is another layer, so one dissolves into the
   // other instead of stretching
   const box = (c: FNode): FNode => c.n !== 'input' ? c : { ...c, k: c.k!.map(x => x.n === 'chatInput' && x.h > 60 ? { ...x, n: 'chatInputTall' } : x) };
   return { ...f, rx: f.rx?.map(r => r[0] === 'AFTER_TIMEOUT' && r[1] ? [r[0], stay(frame), r[2], r[3], r[4]] as Reaction : r), k: f.k!.map(c => c.n !== 'header' ? box(c) : { ...c, k: c.k!.map(h => h.n === 'close' ? back
-    : h.n === 'spacer' ? { ...c.k!.find(x => x.n === 'close')!, x: h.x, y: h.y } : h) }) };
+    : h.n === 'spacer' ? { ...cross, x: h.x, y: h.y } : h) }) };
 }
 /** Back: the question before; on the first one, the same as close. */
 export function chatLink(frame: string, layer: string, close: Reaction | null): Reaction | null {

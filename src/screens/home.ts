@@ -15,6 +15,11 @@ const ZOOMED_IN_W = 1123;
 const zoomedIn = (frame: string) => SCREENS[frame]?.k?.find(c => c.n === 'zoomInOut')?.w === ZOOMED_IN_W;
 const linkOf = (frame: string, trigger: string) => SCREENS[frame]?.rx?.find(r => r[0] === trigger && typeof r[3] === 'string');
 
+// The zoom into the review star: the file's SLOW spring looks finished long before it ends, and "Tap to review" opens
+// only after that. The same slowing-down move, without its long tail (asked for by the designer).
+SCREENS['review-8'].rx = SCREENS['review-8'].rx!.map(r => r[0] === 'AFTER_TIMEOUT'
+  ? [r[0], r[1], r[2], r[3], ['SMART_ANIMATE', 0.9, 'CUSTOM_CUBIC_BEZIER', null, false, null, [0.2, 0.5, 0.25, 1]]] as Reaction : r);
+
 export function homeDragTo(frame: string, dir: 1 | -1): { dest: string; t: Transition } | null {
   if (dir === 1 && frame === 'review-4') {
     const into = linkOf('review-9', 'AFTER_TIMEOUT'); // review-9 → review-10: the spring into "Tap to review"
@@ -84,7 +89,7 @@ const SHADE = 152, SOLID = 2.2; // px from the bottom; it is full after 1/2.2 of
 const shade = (f: FNode): FNode => ({ n: 'vector-2', t: 'RECTANGLE', x: 0, y: f.h - SHADE, w: f.w, h: SHADE,
   f: [{ g: 'linear', t: [[0, SOLID, 0], [-SOLID * (f.w / SHADE) ** 2, 0, SOLID * (f.w / SHADE) ** 2 / 2 + 0.5]], s: [['#32353000', 0], ['#32353099', 0.55], ['#323530', 1]] }] } as FNode);
 // its × on the right (asked for by the designer; on the left in the file), where "Pick your context" has it
-const closeRight = (n: FNode): FNode => n.n === 'left' ? { ...n, ma: 'X', k: n.k!.map(c => c.n === 'close' ? { ...c, x: n.w - c.w } : c) } : n.k ? { ...n, k: n.k.map(closeRight) } : n;
+export const closeRight = (n: FNode): FNode => n.n === 'left' ? { ...n, ma: 'X', k: n.k!.map(c => c.n === 'close' ? { ...c, x: n.w - c.w } : c) } : n.k ? { ...n, k: n.k.map(closeRight) } : n;
 export const reportPatch = (frame: string, f: FNode): FNode => frame !== REPORT ? f : { ...f, k: f.k!.filter(c => c.n !== 'button-4' && c.n !== 'modalButton-1')
   .map(c => c.n === 'vector-2' ? shade(f) : c.n === 'buttonPagination48pxContainer' ? { ...c, f: undefined } : c.n === 'phoneFrame' ? closeRight(c) : c) };
 

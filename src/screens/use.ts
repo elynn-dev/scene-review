@@ -1,14 +1,25 @@
-// Use saved words: the word cards (from TODAY's Review or a word in its list) → Use it → choose a scene →
-// "Setting the scene" → practise → feedback → library. Frames, links and transitions are the Figma file's;
+// Use saved words: the word cards (from TODAY's Review or a word in its list) → Use it → choose a scene → that scene's
+// page → "Setting the scene" → practise → feedback → library. Frames, links and transitions are the Figma file's;
 // this file only adds what a click-through file can't hold: which word and which scene the viewer picked,
 // and the links agreed with the designer on layers that have none in Figma.
 import type { FNode, Reaction, Transition } from '../figma/data';
 import { resolveInstance, SCREENS } from '../figma/data';
+import { savedCards } from './save';
 
-/** the words due today, in the order of TODAY's list: word card frames wordDetail-2 … 5 */
-const WORDS = ['Square off', 'Discern', 'Scrutinize', 'Plausible'];
+/** The words with scenes. First the ones due today, in the order of TODAY's list (word card frames wordDetail-2 … 5), then
+ *  the words of the book page that people say out loud. */
+const WORDS = ['Square off', 'Discern', 'Scrutinize', 'Plausible', 'Provoke', 'Mechanical', 'Rudimentary'];
+const DUE = 4;
+/** which scenes a word has; -1: none, it is a word to read rather than to say */
+export const scenesOf = (word: string) => WORDS.indexOf(word);
 const CHIPS = ['Branch A — Direct / Enthusiastic Answer', 'branchB', 'branchC'];
 const picked = { word: 0, scene: 0 };
+/** the word card "Use it" was tapped on */
+let cardFrom = 'wordDetail-2';
+/** "Use it" on a word's page in the library */
+export const useWord = (word: number, from: string) => { picked.word = word; picked.scene = 0; cardFrom = from; };
+/** a scene was just tapped: its button lights up, then its page opens (coming back from that page, the list stays) */
+let opening = false;
 
 const DESIGN_WORD = WORDS[0]; // what the frames are drawn with
 
@@ -19,6 +30,7 @@ function find(n: FNode | undefined, test: (n: FNode) => boolean): FNode | null {
   for (const c of n.k || []) { const r = find(c, test); if (r) return r; }
   return null;
 }
+const map = (n: FNode, fn: (n: FNode) => FNode): FNode => { const m = fn(n); return m.k ? { ...m, k: m.k.map(c => map(c, fn)) } : m; };
 const named = (name: string) => (n: FNode) => n.n === name;
 /** the transition of a frame's link to `dest` */
 function linkTo(frame: string, dest: string): Transition {
@@ -29,7 +41,26 @@ function linkTo(frame: string, dest: string): Transition {
 const cardOf = (frame: string) => { const m = /^wordDetail-([2-5])$/.exec(frame); return m ? +m[1] - 2 : -1; };
 const isToday = (frame: string) => !!find(SCREENS[frame], n => n.n === 'panel' && n.props?.state === 'today');
 
+// TODAY opened from the small star (review-6) still lists "Square off" four times in the file: it shows the same card as
+// after "Tap to review" (review-11)
+{
+  const today = find(SCREENS['review-11'], named('panel'))!;
+  SCREENS['review-6'] = map(SCREENS['review-6'], n => n.n === 'panel' ? { ...today, x: n.x, y: n.y } : n);
+}
+
+// The file's example sentences read like writing, or use the word in a way people don't: replaced by sentences someone
+// would say (asked for by the designer; DRAFTS). By word card, wordDetail-1 being Square off's again.
+const EXAMPLES = ['• The two managers squared off over\n  the budget in today’s meeting.', '• It’s hard to discern what he really\n  wants from his emails.',
+  '• My manager scrutinizes every\n  report I send.', '• It’s a plausible excuse, but I’m\n  not sure I believe it.'];
+for (let i = 1; i <= 5; i++) SCREENS[`wordDetail-${i}`] = map(SCREENS[`wordDetail-${i}`], n =>
+  n.n === 'example' ? { ...n, k: n.k!.map((c, j) => j === 1 ? { ...c, c: EXAMPLES[Math.max(0, i - 2)], seg: c.seg?.slice(0, 1) } : c) } : n);
+
 // ---------- links ----------
+// the way "Use it" slid in, back out; and the way the word cards came up, back down (the file's, before its links on
+// ← and × were redrawn without a transition)
+const AWAY: Transition = ['MOVE_OUT', 0.3, 'EASE_OUT', 'RIGHT', false, null, null];
+const DOWN: Transition = ['MOVE_OUT', 0.3, 'EASE_OUT', 'BOTTOM', false, null, null];
+const FADE: Transition = ['DISSOLVE', 0.25, 'EASE_OUT', null, false, null, null];
 export function practiceLink(frame: string, layer: string): Reaction | null {
   const to = (dest: string, t: Transition): Reaction => ['ON_CLICK', 0, 'NAVIGATE', dest, t];
   // a word in TODAY's list lights up (listItem's action state), then opens its card the way Review opens the first one
@@ -37,22 +68,28 @@ export function practiceLink(frame: string, layer: string): Reaction | null {
   if (row && isToday(frame)) return ['ON_CLICK', 0.2, 'NAVIGATE', `wordDetail-${+row[1] + 1}`, linkTo(frame, 'wordDetail-2')];
   // every card's Use it: wordDetail-1's own link
   if (cardOf(frame) >= 0 && layer === 'action') return to('chooseScene-1', linkTo('wordDetail-1', 'chooseScene-1'));
+  if (/^wordDetail-/.test(frame) && layer === 'back') return to('review-11', DOWN);
+  // × on every step of choosing: back to the word card, as the file has it on the first one
+  if (/^chooseScene-/.test(frame) && layer === 'close') return to('wordDetail-1', AWAY);
   // all three scenes can be picked (the file links the first)
   if (/^chooseScene-/.test(frame) && CHIPS.includes(layer)) return to('chooseScene-2', null);
   if (/^wordPractice-/.test(frame)) {
-    if (['back', 'keyboardArrowDown', 'close'].includes(layer)) return to('chooseScene-2', linkTo('chooseScene-2', 'wordDetail-1'));
+    if (layer === 'back') return to('chooseScene-3', AWAY);
     if (layer === 'action') return to('wordFeedback', linkTo('wordPractice-6', 'wordFeedback')); // End scene
   }
+  if (frame === 'wordFeedback' && layer === 'back') return to('wordPractice-6', DOWN); // it came up from the bottom
   if (frame === 'wordFeedback' && layer === 'close') return to('review-15', linkTo('wordFeedback', 'library-1'));
   return null;
 }
 
 /** Remembers what was picked; closing the scene list goes back to the card it was opened from. */
 export function practiceRoute(frame: string, layer: string, r: Reaction): Reaction {
-  if (cardOf(frame) >= 0 && r[3] === 'chooseScene-1') { picked.word = cardOf(frame); picked.scene = 0; }
+  if (cardOf(frame) >= 0 && r[3] === 'chooseScene-1') useWord(cardOf(frame), frame);
   if (/^chooseScene-/.test(frame)) {
-    if (CHIPS.includes(layer)) picked.scene = CHIPS.indexOf(layer);
-    if (r[3] === 'wordDetail-1') return [r[0], r[1], r[2], `wordDetail-${picked.word + 2}`, r[4]];
+    opening = CHIPS.includes(layer);
+    if (opening) picked.scene = CHIPS.indexOf(layer);
+    if (r[3] === 'wordDetail-1') return [r[0], r[1], r[2], cardFrom, AWAY];
+    if (frame === 'chooseScene-3' && r[3] === 'chooseScene-2') return [r[0], r[1], r[2], r[3], FADE];
   }
   return r;
 }
@@ -75,10 +112,10 @@ const SCENES: Record<string, Scene[]> = {
       naturalness: 'Sounds natural in this situation.', neutral: '“They clashed over almost everything.”\n(more neutral)', casual: '“They argued about basically every\nissue.” (more casual)',
       context: 'This morning’s team meeting got heated. Two teammates argued about the budget, the deadline, even the agenda. Your coworker missed it and stops by your desk to ask.',
       part: 'Use “square off” to say how direct the argument was.',
-      more: ['“It did. Nobody else said a word for ten minutes.”', '“Wow. Did they agree on anything in the end?”', '“Only to meet again on Thursday, with a manager.”', '“Good idea. I’ll make sure I’m there this time.”'] },
+      more: ['“They did. Nobody else said a word for ten minutes.”', '“Wow. Did they agree on anything in the end?”', '“Only to meet again on Thursday, with a manager.”', '“Good idea. I’ll make sure I’m there this time.”'] },
     { title: 'Tension', use: 'Report tension between people or groups',
       place: 'You’re telling a coworker about two teams who haven’t\nagreed on anything lately.',
-      ask: '“Why is everyone so quiet\ntoday?”', you: '“Sales and design squared\noff again this morning.”', reply: '“That explains the silence\nat lunch.”',
+      ask: '“Why is everyone so quiet\ntoday?”', you: '“Sales and design squared\noff again this morning.”', reply: '“Ah, that explains\nthe silence.”',
       naturalness: 'Sounds natural in this situation.', neutral: '“Sales and design disagreed again.”\n(more neutral)', casual: '“Sales and design went at it\nagain.” (more casual)',
       context: 'Sales and design have disagreed about the new homepage for two weeks. This morning they argued again, and now nobody is talking. A coworker sits down next to you at lunch, confused.',
       part: 'Use “square off” to explain the mood between the two teams.',
@@ -94,8 +131,8 @@ const SCENES: Record<string, Scene[]> = {
   Discern: [
     { title: 'Pattern', use: 'Point out a pattern you noticed',
       place: 'You’re walking a coworker through customer feedback\nfrom the past month.',
-      ask: '“Did you find anything\nuseful in there?”', you: '“I could discern a pattern\nin the complaints.”', reply: '“Really? What do they\nhave in common?”',
-      naturalness: 'Sounds natural, if slightly formal.', neutral: '“I noticed a pattern in the complaints.”\n(more neutral)', casual: '“The same stuff kept\ncoming up.” (more casual)',
+      ask: '“Did you find anything\nuseful in there?”', you: '“Not at first, but then I\ncould discern a pattern.”', reply: '“Really? What do they\nhave in common?”',
+      naturalness: 'Sounds natural, if slightly formal.', neutral: '“Not at first, but then I saw a pattern.”\n(more neutral)', casual: '“The same stuff kept\ncoming up.” (more casual)',
       context: 'You spent the week reading two hundred customer comments. At first they seemed random, but the same problem kept appearing. Your coworker wants to know if any of it is useful.',
       part: 'Use “discern” to say you noticed something that wasn’t obvious.',
       more: ['“Most people get stuck on the payment page.”', '“Interesting. Is it the same step every time?”', '“Yes, right after they enter a discount code.”', '“Great find. Let’s show that to the team.”'] },
@@ -108,10 +145,10 @@ const SCENES: Record<string, Scene[]> = {
       more: ['“I would, but I don’t want to sound impatient.”', '“Just ask what she’d like to see next.”', '“That’s good. It sounds curious, not pushy.”', '“Exactly. And you’ll get a real answer.”'] },
     { title: 'Difference', use: 'Explain a subtle difference',
       place: 'You’re comparing two versions of a design with\na coworker.',
-      ask: '“Do these two look\nthe same to you?”', you: '“I can barely discern\nany difference.”', reply: '“Look at the spacing\nnear the top.”',
-      naturalness: 'Sounds natural, if slightly formal.', neutral: '“I can hardly see any difference.”\n(more neutral)', casual: '“They look pretty much\nthe same to me.” (more casual)',
+      ask: '“Do these two look\nthe same to you?”', you: '“Honestly, I can’t\ndiscern a difference.”', reply: '“Look at the spacing\nnear the top.”',
+      naturalness: 'Sounds natural, if slightly formal.', neutral: '“Honestly, I can’t see a difference.”\n(more neutral)', casual: '“They look pretty much\nthe same to me.” (more casual)',
       context: 'A designer sent two versions of the same page and asked which one is better. You’ve looked at both for five minutes, and they seem identical. Your coworker has sharper eyes.',
-      part: 'Use “discern” to say how small the difference is.',
+      part: 'Use “discern” to say you can’t see a difference.',
       more: ['“Oh, I see it now. The second one has more room.”', '“Right. Does it feel easier to read?”', '“It does. I’d go with the second one.”', '“Same here. Let’s tell the designer.”'] },
   ],
   Scrutinize: [
@@ -151,21 +188,90 @@ const SCENES: Record<string, Scene[]> = {
       naturalness: 'Sounds natural in this situation.', neutral: '“It’s possible if the launch goes well.”\n(more neutral)', casual: '“Yeah, it could totally\nhappen.” (more casual)',
       context: 'Your app has ten thousand users, and your team wants twenty thousand by June. A big new version comes out in March. You and a coworker are deciding if that goal is realistic.',
       part: 'Use “plausible” to say it could happen, and what it depends on.',
-      more: ['“We’d need support ready before March, though.”', '“Good point. How many more people?”', '“Two, maybe three if it grows fast.”', '“Okay, let’s put that in the plan.”'] },
+      more: ['“We’d need a bigger support team by March, though.”', '“Good point. How many more people?”', '“Two, maybe three if it grows fast.”', '“Okay, let’s put that in the plan.”'] },
     { title: 'Excuse', use: 'Describe a story that’s hard to believe',
       place: 'You’re telling a coworker why someone missed the\nmeeting again.',
-      ask: '“What was the excuse\nthis time?”', you: '“He said traffic. Not very\nplausible from home.”', reply: '“He works remotely!\nThat’s a bold one.”',
+      ask: '“What was the excuse\nthis time?”', you: '“Traffic. Not very plausible\nwhen you work from home.”', reply: '“From home? Wow,\nthat’s a bold one.”',
       naturalness: 'Sounds natural in this situation.', neutral: '“His excuse was hard to believe.”\n(more neutral)', casual: '“Yeah, I’m not\nbuying it.” (more casual)',
       context: 'Someone on your team has missed three meetings this month, always with a new excuse. Today he said he was stuck in traffic, but he works from home.',
       part: 'Use “plausible” to say you don’t quite believe it.',
       more: ['“Last week it was a power cut in his building.”', '“Should someone talk to him about it?”', '“I will. Maybe something else is going on.”', '“That’s kind. He might need some help.”'] },
+  ],
+  // words that can be saved from the page, and that people do say (the others have no scenes, so no Use it)
+  Provoke: [
+    { title: 'Misunderstanding', use: 'Clear up something you said',
+      place: 'You’re clearing the air with a coworker after a\ncomment you made.',
+      ask: '“That question earlier felt\na bit harsh.”', you: '“Sorry, I wasn’t trying\nto provoke you.”', reply: '“Okay. It just caught me\noff guard.”',
+      naturalness: 'Sounds natural in this situation.', neutral: '“Sorry, I didn’t mean to upset you.”\n(more neutral)', casual: '“Sorry, I wasn’t trying to\npick a fight.” (more casual)',
+      context: 'In this morning’s meeting you asked a coworker why their part was late. You only wanted to know, but it came out sharper than you meant. Now they stop you in the hallway.',
+      part: 'Use “provoke” to say you didn’t mean to upset them.',
+      more: ['“I should have asked you in private first.”', '“I’d have liked that. It’s been a rough week.”', '“Is there anything I can take off your plate?”', '“Maybe the report. Thanks for asking.”'] },
+    { title: 'Advice', use: 'Warn someone not to make it worse',
+      place: 'You’re helping a coworker answer an angry\ncustomer.',
+      ask: '“Should I just tell him\nhe’s wrong?”', you: '“I wouldn’t. It’ll only\nprovoke him.”', reply: '“Then what should\nI write instead?”',
+      naturalness: 'Sounds natural in this situation.', neutral: '“I wouldn’t. It’ll only make him angrier.”\n(more neutral)', casual: '“Don’t. You’ll just\nset him off.” (more casual)',
+      context: 'A customer sent a long, angry email because his order came late. Your coworker is typing a reply just as angry, and turns to you before sending it.',
+      part: 'Use “provoke” to warn that the reply would make him angrier.',
+      more: ['“Start with the part he’s right about.”', '“Well, the order did come late.”', '“Good. Say that, then offer a refund.”', '“Okay. I’ll show you before I send it.”'] },
+    { title: 'Reaction', use: 'Talk about what upset people',
+      place: 'You’re telling a coworker how people took the\nnew office rule.',
+      ask: '“How did people take\nthe new office rule?”', you: '“It provoked a lot\nof complaints.”', reply: '“I’m not surprised. Nobody\nasked us first.”',
+      naturalness: 'Sounds natural, if slightly formal.', neutral: '“It caused a lot of complaints.”\n(more neutral)', casual: '“People were really\nnot happy.” (more casual)',
+      context: 'Your company announced that everyone has to be in the office four days a week. By lunchtime the team chat was full of complaints. A coworker who had the day off asks what happened.',
+      part: 'Use “provoke” to say what the new rule caused.',
+      more: ['“There’s a meeting about it on Friday.”', '“Do you think they’ll change it?”', '“Maybe. Even two managers are against it.”', '“Then I’ll come with a few questions.”'] },
+  ],
+  Mechanical: [
+    { title: 'Interview', use: 'Say how you sounded when nervous',
+      place: 'You’re telling a coworker about a job interview\nyou had yesterday.',
+      ask: '“How did the interview\ngo yesterday?”', you: '“Not great. My answers\nsounded so mechanical.”', reply: '“Did you practice them\ntoo much?”',
+      naturalness: 'Sounds natural in this situation.', neutral: '“Not great. My answers didn’t sound natural.”\n(more neutral)', casual: '“Not great. I sounded\nlike a robot.” (more casual)',
+      context: 'You had an interview for another team. You practiced your answers all weekend, but when you said them, they sounded like you were reading. Your coworker asks how it went.',
+      part: 'Use “mechanical” to say your answers didn’t sound natural.',
+      more: ['“Probably. I knew every line by heart.”', '“Next time, just remember the main points.”', '“And if I forget something?”', '“Then take a second. Nobody minds a pause.”'] },
+    { title: 'Feedback', use: 'Give gentle, honest feedback',
+      place: 'You’re giving a coworker feedback on a talk they\njust practiced.',
+      ask: '“Be honest. How was\nmy presentation?”', you: '“Good, but the opening felt\na bit mechanical.”', reply: '“I was afraid of that. I’ve\nsaid it so many times.”',
+      naturalness: 'Sounds natural in this situation.', neutral: '“Good, but the opening sounded rehearsed.”\n(more neutral)', casual: '“Good, but you sounded kind\nof robotic at the start.” (more casual)',
+      context: 'Your coworker is presenting to a big customer tomorrow and just practiced in front of you. The talk was clear, but the first minute sounded memorized. They want your honest opinion.',
+      part: 'Use “mechanical” to say the opening needs more life.',
+      more: ['“Try starting with the story about your first customer.”', '“The one with the broken printer?”', '“Yes! You always smile when you tell it.”', '“Okay, let me try it that way.”'] },
+    { title: 'Routine', use: 'Describe work you do without thinking',
+      place: 'You’re telling a coworker why you’d like to try\nsomething new.',
+      ask: '“Are you still enjoying\nthe work?”', you: '“Honestly, it’s become\nkind of mechanical.”', reply: '“I get that. You’ve done it\nfor three years.”',
+      naturalness: 'Sounds natural in this situation.', neutral: '“Honestly, it’s become repetitive.”\n(more neutral)', casual: '“Honestly, I’m just\non autopilot.” (more casual)',
+      context: 'You’ve made the same weekly report for three years. You’re good at it, but you don’t have to think anymore. You’re having coffee with a coworker you trust.',
+      part: 'Use “mechanical” to say the work no longer makes you think.',
+      more: ['“I can finish the weekly report half asleep.”', '“Have you told anyone you want a change?”', '“Not yet. I don’t know how to bring it up.”', '“Start with what you’d like to learn.”'] },
+  ],
+  Rudimentary: [
+    { title: 'Language', use: 'Be honest about your level',
+      place: 'A coworker asks you to help on a call with\na French customer.',
+      ask: '“You speak French, right?\nCan you join a call?”', you: '“I can, but my French is\npretty rudimentary.”', reply: '“That’s okay. They speak\nsome English too.”',
+      naturalness: 'Sounds natural in this situation.', neutral: '“I can, but my French is very basic.”\n(more neutral)', casual: '“I can, but my French\nisn’t great.” (more casual)',
+      context: 'You took French for a year, a long time ago. A coworker has a call with a customer in Paris this afternoon and hopes you can help. You’re happy to, but don’t want to promise too much.',
+      part: 'Use “rudimentary” to say you only know the basics.',
+      more: ['“I’ll say hello, and then you take over.”', '“Perfect. That already helps a lot.”', '“What time is the call?”', '“At three. I’ll send you the link.”'] },
+    { title: 'Early version', use: 'Show something that isn’t finished',
+      place: 'You’re about to show a coworker an app you’ve been\nbuilding.',
+      ask: '“Can I see the app\nyou’re building?”', you: '“Sure, but it’s still\npretty rudimentary.”', reply: '“That’s fine. I just want\nto get the idea.”',
+      naturalness: 'Sounds natural in this situation.', neutral: '“Sure, but it’s still very simple.”\n(more neutral)', casual: '“Sure, but it’s still\npretty rough.” (more casual)',
+      context: 'You’ve been building a small app in your free time. Only one part of it works so far. A coworker heard about it and wants to take a look.',
+      part: 'Use “rudimentary” to say it’s still at an early stage.',
+      more: ['“Right now, all you can do is save a word.”', '“And what comes next?”', '“Reviewing them. I still need ideas for that.”', '“Let me try it. I’ll tell you what I think.”'] },
+    { title: 'Skills', use: 'Say how much you know',
+      place: 'You’re telling a coworker how much you know about\nspreadsheets.',
+      ask: '“Are you good with\nspreadsheets?”', you: '“Not really. My skills are\npretty rudimentary.”', reply: '“No problem. I can show\nyou a few things.”',
+      naturalness: 'Sounds natural in this situation.', neutral: '“Not really. I only know the basics.”\n(more neutral)', casual: '“Not really. I can add up a\ncolumn, that’s it.” (more casual)',
+      context: 'You have to present the budget on Thursday, and all the numbers are in a big spreadsheet. You can add up a column, but not much more. A coworker sees you struggling.',
+      part: 'Use “rudimentary” to say you only know the basics.',
+      more: ['“Could we do it before Thursday?”', '“Sure. What’s happening on Thursday?”', '“I have to present the budget numbers.”', '“Then let’s sit down tomorrow morning.”'] },
   ],
 };
 const { context: _c, part: _p, more: _m, ...IN_FILE } = SCENES[DESIGN_WORD][0]; // the texts the frames are drawn with
 const scene = () => SCENES[WORDS[picked.word]][picked.scene];
 
 // ---------- the picked word and scene, in the frames ----------
-const map = (n: FNode, fn: (n: FNode) => FNode): FNode => { const m = fn(n); return m.k ? { ...m, k: m.k.map(c => map(c, fn)) } : m; };
 const say = (n: FNode, from: string, to: string): FNode => from === to ? n : map(n, x => x.t === 'TEXT' && x.c === from ? { ...x, c: to } : x);
 /** a scene chip of the file, with the picked word's scene written on it */
 const chip = (i: number): FNode => {
@@ -174,27 +280,28 @@ const chip = (i: number): FNode => {
 };
 
 
-// ---------- the scene's context, under the three scenes ----------
-// Not in the file. Made of its pieces: the "Setting the scene" pop-up (card and title) and the practice's text styles.
-function withContext(frame: string, f: FNode): FNode {
-  if (frame !== 'chooseScene-2') return f;
-  const { context, part } = scene();
-  const { rx: _rx, ...card } = SCREENS['modal@4105:13620'];
-  const heads = find(SCREENS['wordPractice-6'], named('headingsContainer'))!.k![1];
-  const w = 345, pad = 24, inner = w - pad * 2;
-  const block = (n: FNode, name: string, c: string): FNode => ({ ...n, n: name, c, x: 0, w: inner, ar: 'H', sh: 'L', sv: 'H' });
-  const body = find(f, named('Best fits for how this word is used'))!;
-  const panel: FNode = {
-    // (named by scene, so that picking another one brings its context in anew)
-    ...card, n: `sceneContext-${picked.scene}`, abs: 1, x: 24, y: 415, w, h: 260, lm: 'V', gap: 12, pad: [pad, pad, pad, pad], ma: 'M', ca: 'M',
-    k: [
-      { ...card.k![0], x: pad },
-      block(body, 'context', context),
-      { ...heads, n: 'yourPart', x: pad, y: 0, w: inner, sh: 'L', sv: 'H', lm: 'V', gap: 4, pad: [4, 0, 0, 0], ma: 'M', ca: 'M',
-        k: [block(heads.k![0], 'label', 'Your part'), block(body, 'part', part)] },
-    ],
-  } as FNode;
-  return { ...f, k: [f.k![0], panel, ...f.k!.slice(1)] };
+// ---------- the picked scene's page (chooseScene-3) ----------
+/** The file's page with the picked scene written on it (its hidden left-overs of the practice set-up are left out). */
+function scenePage(f: FNode): FNode {
+  const { title, use, context, part } = scene();
+  const shown = (n: FNode): FNode => n.k ? { ...n, k: n.k.filter(c => !c.hid).map(shown) } : n;
+  const values = [context, part];
+  return { ...f, k: f.k!.map(c => c.n !== 'chatLog' ? c : map(shown(c), n => n.n === 'Helper' ? { ...n, c: `${use}.` }
+    : n.n === 'Question' ? { ...n, c: title } : n.n === 'Value' ? { ...n, c: values.shift()! } : n)) };
+}
+
+// ---------- "Setting the scene" ----------
+// The file's bar stands still. It fills like "Preparing a scene" does in the branching dialogue (asked for by the
+// designer): the same slider, from its empty to its full state, in the same time.
+{
+  const pop = 'modal@4105:13620', full = 'modal@4105:13620-full';
+  const bar = (from: string) => SCREENS[from].k!.find(c => c.n === 'slider')!;
+  const withBar = (from: string): FNode => ({ ...SCREENS[pop], k: SCREENS[pop].k!.map(c => c.n === 'slider' ? { ...bar(from), x: c.x, y: c.y } : c) });
+  const [, , , dest, t] = SCREENS[pop].rx!.find(x => x[0] === 'AFTER_TIMEOUT')!;
+  const gauge = SCREENS['modal@8411:10909'].rx!.find(x => x[2] === 'SWAP')!;
+  const [empty, filled] = [withBar('modal@8411:10909'), withBar('modal@4104:13532')];
+  SCREENS[pop] = { ...empty, rx: [[gauge[0], gauge[1], 'SWAP', full, gauge[4]]] };
+  SCREENS[full] = { ...filled, rx: [['AFTER_TIMEOUT', 0.3, 'NAVIGATE', dest, t]] };
 }
 
 // ---------- the rest of the conversation ----------
@@ -242,17 +349,26 @@ const TURNS = 1 + Math.min(...Object.values(SCENES).flat().map(s => s.more.lengt
   }
 })();
 
+// The pace of the branching dialogue's conversation (asked for by the designer): what was said rests a moment, then the
+// earlier lines move up softly while the next card rises in (the rising itself: chat.ts).
+const PACE: Transition = ['SMART_ANIMATE', 0.55, 'CUSTOM_CUBIC_BEZIER', null, false, null, [0.3, 0.1, 0.25, 1]];
+for (const name of Object.keys(SCREENS)) if (/^wordPractice-/.test(name))
+  SCREENS[name].rx = SCREENS[name].rx?.map(x => x[0] === 'AFTER_TIMEOUT' ? [x[0], Math.max(0.7, x[1]), x[2], x[3], PACE] : x);
+// the first "Thinking..." alone has 6 px corners in the file; every other card has 24
+SCREENS['wordPractice-3'] = map(SCREENS['wordPractice-3'], n => n.n === 'you' && n.r === 6 ? { ...n, r: 24 } : n);
+
 export function practicePatch(frame: string, f: FNode): FNode {
   // cards 2 … 5 still have the button's placeholder word
   if (cardOf(frame) >= 0) return map(f, n => n.n === 'action' ? say(n, 'Label', 'Use it') : n);
-  if (/^chooseScene-/.test(frame)) return withContext(frame, map(f, n => {
+  if (frame === 'chooseScene-3') return scenePage(f);
+  if (/^chooseScene-/.test(frame)) return { ...map(f, n => {
     const i = CHIPS.indexOf(n.n || '');
     if (i < 0) return n;
     // each chip as the file has it, chosen or not
     const base = chip(i);
     if (frame === 'chooseScene-1' || i !== picked.scene) return base;
-    return { ...resolveInstance(base, { ...base.props, state: 'action' }), rx: [] };
-  }));
+    return { ...resolveInstance(base, { ...base.props, state: 'action' }), rx: opening ? [] : base.rx };
+  }), rx: frame === 'chooseScene-2' && opening ? [['AFTER_TIMEOUT', 0.25, 'NAVIGATE', 'chooseScene-3', FADE]] : f.rx };
   if (/^wordPractice-|^wordFeedback$/.test(frame)) {
     const word = WORDS[picked.word], mine = scene();
     if (/-talk\d/.test(frame) || frame === 'wordPractice-6') f = map(f, x => {
@@ -260,6 +376,17 @@ export function practicePatch(frame: string, f: FNode): FNode {
       return m ? { ...x, c: twoLines(mine.more[+m[1]]) } : x;
     });
     return say((Object.keys(IN_FILE) as (keyof typeof IN_FILE)[]).reduce((n, k) => say(n, IN_FILE[k], mine[k]), f), DESIGN_WORD, word);
+  }
+  // a word saved in this visit: its list is the one it was opened from, with the progress on its card
+  if (/^library-/.test(frame) && picked.word >= DUE) {
+    let count = 0;
+    f = map(f, n => {
+      if (n.n !== 'column' || !n.k?.[1]) return n;
+      const col = savedCards(n, term => n.k![term === WORDS[picked.word] ? 0 : 1]);
+      count = col.k!.length;
+      return col;
+    });
+    return map(f, n => n.t === 'TEXT' && n.c === 'Books (4)' ? { ...n, c: `Books (${count})` } : n);
   }
   // the word that was used gets the progress (the file shows it on the first card)
   if (/^library-/.test(frame) && picked.word) return map(f, n => {
